@@ -3,6 +3,7 @@ configs/
 venv/
 .DS_Store
 index 1.html
+_build/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

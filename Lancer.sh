@@ -29,6 +29,14 @@ pip install -q -r requirements.txt
 # Créer le dossier configs si absent (pour les profils)
 mkdir -p configs
 
+# Générer SanctuaireSync.app au premier lancement (macOS uniquement)
+if [[ "$(uname)" == "Darwin" ]] && [ ! -d "SanctuaireSync.app" ] && [ -f "create_icon.py" ]; then
+    echo "🎨 Création de l'icône et du raccourci .app (première fois)..."
+    python3 create_icon.py
+    echo "   ✅ SanctuaireSync.app créé — vous pouvez le glisser dans le Dock !"
+    echo ""
+fi
+
 # Ouvrir le navigateur après un court délai
 (
     sleep 2
