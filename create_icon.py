@@ -109,10 +109,17 @@ def build_app_bundle(project_dir, icns_path):
     with open(exec_path, "w") as f:
         f.write(
             '#!/bin/bash\n'
+            '# Ouvre un vrai Terminal et lance Lancer.sh depuis le dossier du projet\n'
             'APP_CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"\n'
             'PROJECT_DIR="$(dirname "$(dirname "$APP_CONTENTS")")"\n'
-            'cd "$PROJECT_DIR"\n'
-            'exec ./Lancer.sh\n'
+            '\n'
+            '# Heredoc AppleScript : gère les espaces dans le chemin\n'
+            'osascript << APPLESCRIPT\n'
+            'tell application "Terminal"\n'
+            '    activate\n'
+            '    do script "cd " & quoted form of "$PROJECT_DIR" & " && bash Lancer.sh"\n'
+            'end tell\n'
+            'APPLESCRIPT\n'
         )
     os.chmod(exec_path, 0o755)
 

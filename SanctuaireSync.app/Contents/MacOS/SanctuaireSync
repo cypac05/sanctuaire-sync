@@ -3,7 +3,10 @@
 APP_CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
 PROJECT_DIR="$(dirname "$(dirname "$APP_CONTENTS")")"
 
-osascript -e "tell application \"Terminal\"
+# Utilise un heredoc AppleScript pour gérer les espaces dans le chemin
+osascript << APPLESCRIPT
+tell application "Terminal"
     activate
-    do script \"cd '$PROJECT_DIR' && ./Lancer.sh\"
-end tell"
+    do script "cd " & quoted form of "$PROJECT_DIR" & " && bash Lancer.sh"
+end tell
+APPLESCRIPT
