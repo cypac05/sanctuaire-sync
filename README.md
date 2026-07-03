@@ -23,7 +23,11 @@ Outil autonome et sécurisé pour sanctuariser vos collections de semences (Dire
 
 ### Installation
 1.  Cliquez sur le bouton vert **`<> Code`** en haut de cette page → **`Download ZIP`**.
-2.  **Extrayez** le dossier téléchargé où vous voulez.
+2.  **Extrayez** le dossier dans un emplacement approprié :
+    - 🍎 **macOS** : `/Applications/appli perso/` ou votre dossier utilisateur (`~/sanctuaire-sync`)
+    - 🪟 **Windows** : `C:\Program Files\` ou votre dossier utilisateur
+    - ⚠️ **IMPORTANT (macOS)** : N'utilisez PAS le dossier "téléchargements" ou "Desktop/téléchargements" qui ont des restrictions de sécurité macOS empêchant l'exécution des applications.
+
 3.  **Double-cliquez sur le fichier d'installation** :
     - 🪟 **Windows** : `INSTALLER.bat`
     - 🍎 **macOS** : `INSTALLER.command`
@@ -40,14 +44,18 @@ Outil autonome et sécurisé pour sanctuariser vos collections de semences (Dire
 
 ## 🛠️ Méthodes de lancement alternatives
 
+### 🍎 macOS - Méthode recommandée (mode silencieux)
+**Double-cliquez sur `SanctuaireSync.app`** pour lancer en arrière-plan sans fenêtre Terminal visible.
+- L'application s'ouvre automatiquement dans votre navigateur
+- Le serveur tourne en arrière-plan
+- Aucune fenêtre Terminal visible
+- Fermeture via le bouton **⏻ Fermer** dans l'interface web
+
 ### 🪟 Windows
 Double-cliquez sur **`Lancer.bat`**.
 
-### 🍎 macOS / 🐧 Linux
+### 🍎 macOS / 🐧 Linux (avec Terminal)
 Double-cliquez sur **`Lancer.sh`** (ou dans un terminal : `./Lancer.sh`).
-
-### 🍎 Mode silencieux macOS
-Double-cliquez sur **`SanctuaireSync.app`** pour lancer en arrière-plan sans fenêtre Terminal visible.
 
 ---
 

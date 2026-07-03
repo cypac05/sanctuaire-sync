@@ -1,18 +1,40 @@
 #!/bin/bash
 # Lance le serveur de façon silencieuse en arrière-plan
-APP_CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
-PROJECT_DIR="$(dirname "$(dirname "$APP_CONTENTS")")"
+
+# Trouver le répertoire du projet
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+APP_DIR="$( cd "$SCRIPT_DIR/../../.." && pwd )"
 
 # Vérifier que Python 3 est installé
 if ! command -v python3 &> /dev/null; then
-    osascript -e 'display dialog "❌ Python 3 n'\''est pas installé.\n\nVeuillez l'\''installer depuis:\nhttps://www.python.org/downloads/" buttons {"OK"} default button 1'
+    osascript -e 'display notification "Python 3 non trouvé. Installez-le depuis python.org" with title "❌ Sanctuaire Sync"'
     exit 1
 fi
 
-cd "$PROJECT_DIR"
+# Aller dans le dossier du projet
+cd "$APP_DIR" || exit 1
 
-# Lancer en arrière-plan sans fenêtre Terminal visible
-# Le script Python launch_gui.py s'occupe d'ouvrir le navigateur
-nohup python3 launch_gui.py > /dev/null 2>&1 &
+# Vérifier que launch_gui.py existe
+if [ ! -f "launch_gui.py" ]; then
+    osascript -e 'display notification "Fichier launch_gui.py introuvable" with title "❌ Sanctuaire Sync"'
+    exit 1
+fi
 
-# Script terminé - le serveur continue en arrière-plan
+# Notification de démarrage
+osascript -e 'display notification "Démarrage en cours..." with title "🌱 Sanctuaire Sync"'
+
+# Créer un fichier de log
+LOG_FILE="/tmp/sanctuaire-sync-$(date +%s).log"
+
+# Lancer en arrière-plan
+nohup python3 launch_gui.py > "$LOG_FILE" 2>&1 &
+
+# Attendre un peu pour vérifier que ça démarre
+sleep 3
+
+# Vérifier si le serveur a démarré
+if curl -s http://localhost:8765 > /dev/null 2>&1; then
+    osascript -e 'display notification "Application lancée sur http://localhost:8765" with title "✅ Sanctuaire Sync"'
+else
+    osascript -e 'display notification "Erreur au démarrage. Voir '"$LOG_FILE" with title "❌ Sanctuaire Sync"'
+fi
