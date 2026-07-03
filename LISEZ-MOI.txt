@@ -1,0 +1,32 @@
+═══════════════════════════════════════════════════════════════
+  🌱 SANCTUAIRE SYNC - Installation en 1 clic
+═══════════════════════════════════════════════════════════════
+
+📦  INSTALLATION RAPIDE :
+
+   1️⃣  Assurez-vous d'avoir Python installé
+       → Télécharger sur : python.org/downloads
+
+   2️⃣  Double-cliquez sur : INSTALLER.command
+
+   ✨  C'est tout ! L'application se lance automatiquement.
+
+
+═══════════════════════════════════════════════════════════════
+
+💡  L'installateur va :
+   • Télécharger automatiquement les fichiers manquants
+   • Débloquer l'application (macOS)
+   • Configurer les permissions
+   • Lancer l'application dans votre navigateur
+
+
+❓  PROBLÈME ?
+
+   Si INSTALLER.command ne marche pas :
+   1. Ouvrez un Terminal
+   2. Allez dans le dossier : cd [chemin/vers/le/dossier]
+   3. Tapez : chmod +x INSTALLER.command && ./INSTALLER.command
+
+
+═══════════════════════════════════════════════════════════════

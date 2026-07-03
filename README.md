@@ -14,26 +14,27 @@ Outil autonome et sécurisé pour sanctuariser vos collections de semences (Dire
 
 ---
 
-## 🚀 Installation Ultra-Simple (2 clics)
+## 🚀 Installation Ultra-Simple (1 clic)
 
-### 1. Prérequis : Python
-Vous devez avoir **Python** installé sur votre ordinateur.
+### Prérequis : Python
+**Vous devez avoir Python installé** :
 *   📥 [Télécharger Python ici](https://www.python.org/downloads/)
-*   ⚠️ **IMPORTANT (Windows)** : Lors de l'installation, cochez impérativement la case **"Add Python to PATH"** en bas de la fenêtre.
+*   ⚠️ **IMPORTANT (Windows)** : Cochez **"Add Python to PATH"** lors de l'installation.
 
-### 2. Installation en 1 clic
-1.  Cliquez sur le bouton vert **`<> Code`** en haut de cette page.
-2.  Cliquez sur **`Download ZIP`**.
-3.  **Extrayez** (dézippez) le dossier téléchargé où vous voulez.
-4.  **Double-cliquez sur `INSTALLER.command`** 🎯
+### Installation
+1.  Cliquez sur le bouton vert **`<> Code`** en haut de cette page → **`Download ZIP`**.
+2.  **Extrayez** le dossier téléchargé où vous voulez.
+3.  **Double-cliquez sur le fichier d'installation** :
+    - 🪟 **Windows** : `INSTALLER.bat`
+    - 🍎 **macOS** : `INSTALLER.command`
 
 ✨ **C'est tout !** L'installateur :
 - Télécharge automatiquement les fichiers manquants si besoin
-- Supprime le blocage de sécurité macOS
+- Supprime le blocage de sécurité (macOS)
 - Configure les permissions
-- Lance l'application directement
+- **Lance l'application directement dans votre navigateur**
 
-🌐 L'application s'ouvre automatiquement dans votre navigateur à l'adresse `http://localhost:8765`.
+🌐 L'application s'ouvre sur `http://localhost:8765`.
 
 ---
 
