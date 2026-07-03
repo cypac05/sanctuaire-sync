@@ -14,40 +14,39 @@ Outil autonome et sécurisé pour sanctuariser vos collections de semences (Dire
 
 ---
 
-## 🚀 Installation & Lancement (3 étapes)
+## 🚀 Installation Ultra-Simple (2 clics)
 
 ### 1. Prérequis : Python
 Vous devez avoir **Python** installé sur votre ordinateur.
 *   📥 [Télécharger Python ici](https://www.python.org/downloads/)
 *   ⚠️ **IMPORTANT (Windows)** : Lors de l'installation, cochez impérativement la case **"Add Python to PATH"** en bas de la fenêtre.
 
-### 2. Téléchargement de l'outil
+### 2. Installation en 1 clic
 1.  Cliquez sur le bouton vert **`<> Code`** en haut de cette page.
 2.  Cliquez sur **`Download ZIP`**.
-3.  **Extrayez** (dézippez) le dossier téléchargé sur votre **Bureau**.
-    *   *Le dossier doit s'appeler `sanctuaire-sync-main` (ou similaire).*
+3.  **Extrayez** (dézippez) le dossier téléchargé où vous voulez.
+4.  **Double-cliquez sur `INSTALLER.command`** 🎯
 
-### 3. Lancement
-Ouvrez le dossier extrait et double-cliquez sur le fichier correspondant à votre système :
+✨ **C'est tout !** L'installateur :
+- Télécharge automatiquement les fichiers manquants si besoin
+- Supprime le blocage de sécurité macOS
+- Configure les permissions
+- Lance l'application directement
 
-*   🪟 **Windows** : Double-cliquez sur **`Lancer.bat`**.
-*   🍎 **macOS** / 🐧 **Linux** : Ouvrez un terminal dans le dossier et tapez :
-    ```bash
-    chmod +x Lancer.sh
-    ./Lancer.sh
-    ```
-    
-    **🍎 Alternative macOS** : Vous pouvez aussi double-cliquer sur **`SanctuaireSync.app`** (lance l'application en mode silencieux).
-    
-    ⚠️ **Important (macOS uniquement)** : Si l'application ne se lance pas après téléchargement, macOS la bloque par sécurité. Pour débloquer :
-    ```bash
-    xattr -dr com.apple.quarantine SanctuaireSync.app
-    ```
-    Ou faites un clic droit sur l'app → **Ouvrir** → **Ouvrir** (confirmez).
+🌐 L'application s'ouvre automatiquement dans votre navigateur à l'adresse `http://localhost:8765`.
 
-🌐 L'application s'ouvrira automatiquement dans votre navigateur à l'adresse `http://localhost:8765`.
+---
 
-💡 **Mode silencieux** : Avec `SanctuaireSync.app`, le serveur tourne en arrière-plan sans fenêtre visible. Pour l'arrêter, utilisez le bouton **⏻ Fermer** en haut à droite de l'interface web.
+## 🛠️ Méthodes de lancement alternatives
+
+### 🪟 Windows
+Double-cliquez sur **`Lancer.bat`**.
+
+### 🍎 macOS / 🐧 Linux
+Double-cliquez sur **`Lancer.sh`** (ou dans un terminal : `./Lancer.sh`).
+
+### 🍎 Mode silencieux macOS
+Double-cliquez sur **`SanctuaireSync.app`** pour lancer en arrière-plan sans fenêtre Terminal visible.
 
 ---
 
