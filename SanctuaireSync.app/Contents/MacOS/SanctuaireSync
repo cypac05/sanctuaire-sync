@@ -1,0 +1,18 @@
+#!/bin/bash
+# Lance le serveur de façon silencieuse en arrière-plan
+APP_CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_DIR="$(dirname "$(dirname "$APP_CONTENTS")")"
+
+# Vérifier que Python 3 est installé
+if ! command -v python3 &> /dev/null; then
+    osascript -e 'display dialog "❌ Python 3 n'\''est pas installé.\n\nVeuillez l'\''installer depuis:\nhttps://www.python.org/downloads/" buttons {"OK"} default button 1'
+    exit 1
+fi
+
+cd "$PROJECT_DIR"
+
+# Lancer en arrière-plan sans fenêtre Terminal visible
+# Le script Python launch_gui.py s'occupe d'ouvrir le navigateur
+nohup python3 launch_gui.py > /dev/null 2>&1 &
+
+# Script terminé - le serveur continue en arrière-plan
