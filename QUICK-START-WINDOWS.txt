@@ -1,0 +1,63 @@
+═══════════════════════════════════════════════════════════════
+  🌱 SANCTUAIRE SYNC - Démarrage Rapide Windows
+═══════════════════════════════════════════════════════════════
+
+🚀 PREMIÈRE UTILISATION
+═══════════════════════════════════════════════════════════════
+
+1. Assurez-vous d'avoir Python installé
+   → https://www.python.org/downloads/
+   → ⚠️ COCHEZ "Add Python to PATH" lors de l'installation!
+
+2. Double-cliquez sur: INSTALLER.bat
+   → Attendez 1-2 minutes
+   → L'application s'ouvre automatiquement
+
+3. C'est tout! 🎉
+
+
+🔄 UTILISATIONS SUIVANTES
+═══════════════════════════════════════════════════════════════
+
+Double-cliquez sur: Lancer.bat
+→ L'application s'ouvre sur http://localhost:8765
+
+
+❌ PROBLÈME ?
+═══════════════════════════════════════════════════════════════
+
+→ Lancez: TEST-WINDOWS.bat (diagnostic automatique)
+→ Lisez: LISEZ-MOI-WINDOWS.txt (guide complet)
+→ Consultez: DEPANNAGE-WINDOWS.md (solutions détaillées)
+
+
+📁 FICHIERS IMPORTANTS
+═══════════════════════════════════════════════════════════════
+
+INSTALLER.bat           → Installation (première fois)
+Lancer.bat              → Lancer l'application
+TEST-WINDOWS.bat        → Test de diagnostic
+LISEZ-MOI-WINDOWS.txt   → Guide complet Windows
+DEPANNAGE-WINDOWS.md    → Solutions aux problèmes
+sanctuaire_debug.log    → Fichier de log (si problème)
+
+
+🆘 AIDE RAPIDE
+═══════════════════════════════════════════════════════════════
+
+"Python non trouvé"
+→ Installez Python avec "Add Python to PATH" coché
+
+Fenêtre qui se ferme
+→ Lancez TEST-WINDOWS.bat pour diagnostiquer
+
+Port déjà utilisé
+→ Fermez les autres programmes ou changez de port
+
+Autres problèmes
+→ Consultez DEPANNAGE-WINDOWS.md
+
+
+═══════════════════════════════════════════════════════════════
+GitHub: https://github.com/cypac05/sanctuaire-sync
+═══════════════════════════════════════════════════════════════

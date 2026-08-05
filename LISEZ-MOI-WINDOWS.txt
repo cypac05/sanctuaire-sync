@@ -1,0 +1,179 @@
+═══════════════════════════════════════════════════════════════════════════════
+🌱 SANCTUAIRE SYNC - Guide d'Installation Windows
+═══════════════════════════════════════════════════════════════════════════════
+
+📋 INSTALLATION RAPIDE (3 étapes)
+═══════════════════════════════════════════════════════════════════════════════
+
+1️⃣  Installez Python (si pas déjà fait)
+    → Allez sur: https://www.python.org/downloads/
+    → Téléchargez la dernière version Python 3.x
+    
+    ⚠️  IMPORTANT: Lors de l'installation, COCHEZ LA CASE:
+        ☑️ Add Python to PATH
+    
+    Si vous oubliez, Python ne fonctionnera pas!
+
+2️⃣  Double-cliquez sur: INSTALLER.bat
+    → Attendez que l'installation se termine (1-2 minutes)
+    → L'application s'ouvre automatiquement dans votre navigateur
+
+3️⃣  Pour les prochaines fois: Double-cliquez sur Lancer.bat
+
+
+═══════════════════════════════════════════════════════════════════════════════
+❌ L'APPLICATION NE DÉMARRE PAS ?
+═══════════════════════════════════════════════════════════════════════════════
+
+🧪 ÉTAPE 1: TEST AUTOMATIQUE
+────────────────────────────────────────────────────────────────────────────
+Double-cliquez sur: TEST-WINDOWS.bat
+
+Ce script va vérifier:
+- ✅ Python est installé
+- ✅ Tous les fichiers sont présents
+- ✅ Le port 8765 est disponible
+- ✅ Connexion internet active
+
+Si tout est OK → Lancez INSTALLER.bat
+Si erreurs → Suivez les solutions ci-dessous
+
+
+🔍 PROBLÈME 1: "Python n'est pas trouvé"
+────────────────────────────────────────────────────────────────────────────
+CAUSE: Python n'est pas installé ou pas dans le PATH
+
+SOLUTION:
+1. Téléchargez Python: https://www.python.org/downloads/
+2. Lors de l'installation, COCHEZ en bas de la première page:
+   ☑️ Add Python to PATH
+3. Terminez l'installation
+4. Relancez INSTALLER.bat
+
+
+🔍 PROBLÈME 2: La fenêtre se ferme immédiatement
+────────────────────────────────────────────────────────────────────────────
+SOLUTION MANUELLE:
+
+1. Ouvrez l'invite de commandes (touche Windows + R, tapez "cmd")
+2. Allez dans le dossier de l'application:
+   cd "C:\chemin\vers\sanctuaire-sync-main"
+   (Remplacez par votre chemin réel)
+
+3. Tapez: python --version
+   - Si erreur → Installez Python (voir Problème 1)
+   - Si OK → Continuez
+
+4. Tapez: python -m venv venv
+5. Tapez: venv\Scripts\activate.bat
+6. Tapez: pip install -r requirements.txt
+7. Tapez: python main.py
+8. Ouvrez votre navigateur sur: http://localhost:8765
+
+
+🔍 PROBLÈME 3: "Port 8765 already in use"
+────────────────────────────────────────────────────────────────────────────
+CAUSE: Un autre programme utilise déjà le port 8765
+
+SOLUTION:
+1. Trouvez le programme: netstat -ano | findstr :8765
+2. Fermez ce programme
+3. Relancez Lancer.bat
+
+
+🔍 PROBLÈME 4: Erreur lors de l'installation des dépendances
+────────────────────────────────────────────────────────────────────────────
+CAUSE: Pas de connexion internet ou pip défectueux
+
+SOLUTION:
+1. Vérifiez votre connexion internet
+2. Ouvrez l'invite de commandes
+3. Tapez: python -m pip install --upgrade pip
+4. Relancez INSTALLER.bat
+
+
+🔍 PROBLÈME 5: "Accès refusé" ou "Permission denied"
+────────────────────────────────────────────────────────────────────────────
+CAUSE: Antivirus ou restrictions Windows
+
+SOLUTION:
+1. Désactivez temporairement votre antivirus
+2. Clic droit sur INSTALLER.bat → "Exécuter en tant qu'administrateur"
+3. OU déplacez le dossier vers: C:\Users\VotreNom\sanctuaire-sync
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📖 UTILISATION
+═══════════════════════════════════════════════════════════════════════════════
+
+LANCER L'APPLICATION:
+→ Double-cliquez sur: Lancer.bat
+→ L'application s'ouvre sur: http://localhost:8765
+
+ARRÊTER L'APPLICATION:
+→ Cliquez sur le bouton ⏻ dans l'interface web
+→ OU fermez la fenêtre de commandes
+
+FICHIERS IMPORTANTS:
+→ configs/          : Vos profils de configuration (sauvegardés)
+→ sanctuaire_debug.log : Logs pour déboguer les problèmes
+→ venv/             : Environnement Python (ne pas toucher)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+🆘 BESOIN D'AIDE ?
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Consultez les fichiers de documentation:
+   - DEPANNAGE-WINDOWS.md (guide détaillé)
+   - README.md (manuel complet)
+
+2. Vérifiez le fichier de log:
+   - Ouvrez: sanctuaire_debug.log
+   - Il contient tous les détails des erreurs
+
+3. Réinitialisez complètement:
+   - Supprimez le dossier "venv"
+   - Supprimez le fichier "sanctuaire_debug.log"
+   - Relancez INSTALLER.bat
+
+4. Commandes utiles (dans l'invite de commandes):
+   python --version          → Vérifier Python
+   pip --version             → Vérifier pip
+   pip list                  → Voir les paquets installés
+   netstat -ano | findstr :8765  → Vérifier le port
+
+
+═══════════════════════════════════════════════════════════════════════════════
+✅ CHECKLIST AVANT DE DEMANDER DE L'AIDE
+═══════════════════════════════════════════════════════════════════════════════
+
+Avant de créer une issue sur GitHub, vérifiez:
+
+□ Python 3.8+ installé
+□ Option "Add Python to PATH" cochée lors de l'installation
+□ TEST-WINDOWS.bat exécuté et résultats notés
+□ sanctuaire_debug.log consulté
+□ Antivirus désactivé temporairement
+□ Dossier dans un emplacement avec droits d'écriture
+□ Port 8765 libre (pas d'autre programme dessus)
+□ Connexion internet active
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📞 SUPPORT
+═══════════════════════════════════════════════════════════════════════════════
+
+GitHub: https://github.com/cypac05/sanctuaire-sync
+Issues: https://github.com/cypac05/sanctuaire-sync/issues
+
+Pour un support efficace, fournissez:
+- Version de Windows (10/11)
+- Résultat de: python --version
+- Contenu de: sanctuaire_debug.log
+- Message d'erreur exact (capture d'écran si possible)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+Version du guide: 1.0 - 2026-08-05
+═══════════════════════════════════════════════════════════════════════════════
