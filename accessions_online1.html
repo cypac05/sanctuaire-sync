@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Σπορίτες Ροδόπης</title>
+    
+    <style>
+        /* Style explicite pour les boutons radio d'adresse */
+        .address-radio-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .address-radio-group label {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .address-radio-group label span:not(.required-asterisk) {
+            margin-right: 3px;
+        }
+        .address-radio-group input[type="radio"] {
+            accent-color: #2c5530;
+            width: 18px;
+            height: 18px;
+            margin: 0 6px 0 0;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: relative;
+            top: 1px;
+        }
+        .address-radio-group .or-text {
+            font-weight: normal;
+            margin: 0 5px;
+        }
+        .address-radio-group .required-asterisk {
+            color: red;
+            margin-left: 2px;
+            font-weight: bold;
+        }
+        
+        /* Responsive pour petits écrans */
+        @media (max-width: 768px) {
+            .address-container {
+                margin-right: 0;
+            }
+            .address-radio-group {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .address-radio-group .or-text {
+                display: none;
+            }
+        }
+        
+        /* Harmonisation des astérisques rouges dans tout le formulaire */
+        .contact-form label {
+            color: #333;
+        }
+        .contact-form label .required-mark {
+            color: red;
+            margin-left: 2px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* === LAYOUT ADAPTATIF === */
+        html, body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Desktop: Interface fixe */
+        @media (min-width: 769px) {
+            html, body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            
+            .main-container {
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .table-area {
+                flex: 1;
+                overflow: hidden;
+                padding: 0 15px 15px 15px;
+            }
+            
+            .table-container {
+                height: 100%;
+            }
+        }
+        
+        /* Mobile: Interface normale avec défilement */
+        @media (max-width: 768px) {
+            html, body {
+                height: auto;
+                overflow: auto;
+            }
+            
+            .main-container {
+                min-height: 100vh;
+            }
+            
+            .table-area {
+                padding: 0 15px 15px 15px;
+            }
+            
+            .table-container {
+                height: 70vh;
+                min-height: 400px;
+            }
+        }
+        
+        /* === EN-TÊTE === */
+        .fixed-header {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        /* === SÉLECTEUR DE LANGUE === */
+        .language-selector {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+            width: fit-content;
+            margin-left: auto;
+        }
+        
+        .language-selector label {
+            font-weight: 500;
+            color: #2c5530;
+            margin-right: 8px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        
+        .language-selector select {
+            border: 1px solid #2c5530;
+            border-radius: 4px;
+            padding: 4px 8px;
+            background-color: white;
+            color: #2c5530;
+            font-size: 13px;
+            cursor: pointer;
+            min-width: 90px;
+        }
+        
+        /* === TITRE === */
+        .title-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .project-logo {
+            max-height: 80px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        
+        h1 {
+            color: #2c5530;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin: 0;
+            font-size: 2.2em;
+        }
+        
+        /* === AIDE AU TRI === */
+        .ordering-instructions {
+            text-align: center;
+            color: #ffffff;
+            font-style: italic;
+            margin: 0 auto;
+            padding: 8px 12px;
+            background: #A3B341;
+            border-radius: 5px;
+            max-width: 820px;
+            line-height: 1.3;
+            font-size: 13px;
+        }
+        
+        /* === GESTION DES COLONNES === */
+        .column-manager {
+            max-width: 1400px;
+            margin: 0 auto 15px auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #2c5530;
+        }
+        
+        .column-manager h3 {
+            color: #2c5530;
+            margin-bottom: 10px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .column-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .column-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            transition: all 0.2s;
+        }
+        
+        .column-option:hover {
+            background: #e9ecef;
+            border-color: #2c5530;
+        }
+        
+        .column-option input[type="checkbox"] {
+            margin: 0;
+            transform: scale(1.1);
+        }
+        
+        .column-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: #495057;
+            flex-grow: 1;
+        }
+        
+        .column-priority {
+            font-size: 10px;
+            background: #6c757d;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .column-priority.high { background: #dc3545; }
+        .column-priority.medium { background: #fd7e14; }
+        .column-priority.low { background: #6c757d; }
+        
+        .column-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #dee2e6;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .column-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            display: none;
+        }
+        
+        .column-warning.show {
+            display: block;
+        }
+        
+        /* Responsive pour les colonnes du tableau */
+        @media (max-width: 1200px) {
+            .table-container table {
+                font-size: 11px;
+            }
+            
+            .table-container th,
+            .table-container td {
+                padding: 6px 4px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .column-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            .table-container table {
+                min-width: 600px;
+                font-size: 10px;
+            }
+            
+            .column-manager {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+        }
+        
+        /* === MESSAGES === */
+        .message-area {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+            min-height: 10px;
+        }
+        
+        /* === SYSTÈME DE SÉLECTION === */
+        .selection-system {
+            background: white;
+            border-radius: 5px;
+            padding: 15px 18px;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+            display: none;
+            max-width: 820px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .selection-counter {
+            font-weight: bold;
+            color: #2c5530;
+            margin-bottom: 3px;
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .contact-form {
+            display: block;
+            margin-bottom: 3px;
+            width: 100%;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        
+        .form-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .form-row-fields .field-container {
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .form-row-address {
+            align-items: end;
+        }
+        
+        .address-container {
+            flex: 3;
+            margin-right: 10px;
+        }
+        
+        .address-container textarea {
+            height: 40px;
+            resize: vertical;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .button-container {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: end;
+        }
+        
+        .contact-form > div {
+            min-width: 140px;
+            flex: 1;
+        }
+        
+        .contact-form label {
+            font-weight: 500;
+            margin-bottom: 1px;
+            color: #2c5530;
+            display: block;
+            font-size: 11px;
+        }
+        
+        /* Harmonisation: toutes les astérisques en rouge */
+        .contact-form label .required-asterisk,
+        .contact-form .required-asterisk {
+            color: red !important;
+            margin-left: 2px;
+            font-weight: bold;
+        }
+        
+        .contact-form input, .contact-form textarea {
+            padding: 4px 6px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 12px;
+            height: 32px;
+            box-sizing: border-box;
+        }
+        
+        .contact-form .message-field {
+            flex: 2;
+            min-width: 180px;
+        }
+        
+        .contact-form .message-field textarea {
+            resize: vertical;
+            height: 32px;
+            width: 100%;
+        }
+        
+        .send-button {
+            background: #2c5530;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+            height: 32px;
+        }
+        
+        .send-button:hover:not(:disabled) {
+            background: #1e3a22;
+        }
+        
+        .send-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .variety-checkbox {
+            margin-right: 6px;
+        }
+        
+        .selected-varieties {
+            background: #f8f9fa;
+            border-radius: 3px;
+            padding: 6px;
+            margin-top: 6px;
+            max-height: 80px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        
+        .selected-varieties h4 {
+            margin: 0 0 4px 0;
+            color: #2c5530;
+            font-size: 12px;
+        }
+        
+        .selected-varieties ul {
+            margin: 0;
+            padding-left: 12px;
+        }
+        
+        .selected-varieties li {
+            margin-bottom: 2px;
+            font-size: 11px;
+        }
+        
+        @media (max-width: 900px) {
+            .contact-form {
+                padding: 10px !important;
+                display: block !important;
+            }
+            
+            .form-row {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 8px !important;
+                margin-bottom: 10px !important;
+            }
+            
+            .contact-form > div {
+                width: 100% !important;
+                min-width: unset !important;
+            }
+            
+            .form-row > div {
+                width: 100% !important;
+                flex: none !important;
+                margin-right: 0 !important;
+            }
+            
+            .selection-system {
+                padding: 6px 10px;
+                margin: 0 15px 6px 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px !important;
+                padding: 15px !important;
+            }
+            
+            .form-row-fields {
+                flex-direction: column !important;
+                gap: 8px !important;
+            }
+            
+            .form-row-address {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+            }
+            
+            .field-container,
+            .address-container,
+            .button-container {
+                width: 100% !important;
+                flex: none !important;
+                margin-right: 0 !important;
+                min-width: unset !important;
+            }
+            
+            .contact-form input, 
+            .contact-form textarea {
+                font-size: 16px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            
+            .button-container {
+                display: block !important;
+                margin-top: 8px !important;
+            }
+            
+            .send-button {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #c3e6cb;
+            text-align: center;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #f5c6cb;
+            text-align: center;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* === TABLEAU === */
+        .table-container {
+            max-width: 820px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .table-scroll {
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+            font-size: 12px;
+        }
+        
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #2c5530;
+        }
+        
+        th {
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+            background-color: #2c5530;
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 2px solid #1a3319;
+            font-size: 14px;
+        }
+        
+        th:hover {
+            background-color: #1a3319;
+        }
+        
+        th.sortable::after {
+            content: '↕️';
+            margin-left: 8px;
+            opacity: 0.5;
+        }
+        
+        th.sorted-asc::after {
+            content: '↑';
+            color: #90ee90;
+            opacity: 1;
+        }
+        
+        th.sorted-desc::after {
+            content: '↓';
+            color: #90ee90;
+            opacity: 1;
+        }
+        
+        td {
+            text-align: center;
+            padding: 8px 6px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f0f8f0;
+        }
+        
+        td img {
+            border: 1px solid #ddd;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        
+        td img:hover {
+            transform: scale(1.5);
+            transition: transform 0.2s ease;
+            z-index: 100;
+            position: relative;
+        }
+        
+        /* === FOOTER === */
+        .footer {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        /* === GESTION DES COLONNES === */
+        .column-manager {
+            max-width: 1400px;
+            margin: 0 auto 15px auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #2c5530;
+        }
+        
+        .column-manager h3 {
+            color: #2c5530;
+            margin-bottom: 10px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .column-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .column-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            transition: all 0.2s;
+        }
+        
+        .column-option:hover {
+            background: #e9ecef;
+            border-color: #2c5530;
+        }
+        
+        .column-option input[type="checkbox"] {
+            margin: 0;
+            transform: scale(1.1);
+        }
+        
+        .column-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: #495057;
+            flex-grow: 1;
+        }
+        
+        .column-priority {
+            font-size: 10px;
+            background: #6c757d;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .column-priority.high { background: #dc3545; }
+        .column-priority.medium { background: #fd7e14; }
+        .column-priority.low { background: #6c757d; }
+        
+        .column-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #dee2e6;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .column-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            display: none;
+        }
+        
+        .column-warning.show {
+            display: block;
+        }
+        
+        /* === RESPONSIVE MOBILE === */
+        @media (max-width: 1200px) {
+            .table-container table {
+                font-size: 11px;
+            }
+            
+            .table-container th,
+            .table-container td {
+                padding: 6px 4px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .fixed-header {
+                padding: 15px;
+            }
+            
+            .title-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .language-selector {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+            
+            .message-area {
+                padding: 0 15px;
+            }
+            
+            th, td {
+                padding: 8px 4px;
+                font-size: 12px;
+            }
+            
+            .project-logo {
+                max-height: 60px;
+            }
+            
+            /* Tableau plus petit sur mobile */
+            table {
+                min-width: 600px;
+            }
+            
+            th {
+                padding: 10px 6px;
+            }
+            
+            td {
+                padding: 8px 4px;
+            }
+        }
+        
+        /* === TRÈS PETITS ÉCRANS === */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .language-selector {
+                padding: 6px 10px;
+            }
+            
+            .language-selector label {
+                font-size: 12px;
+            }
+            
+            .language-selector select {
+                font-size: 11px;
+                min-width: 80px;
+                padding: 3px 6px;
+            }
+            
+            th, td {
+                padding: 6px 3px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        
+        <!-- === EN-TÊTE === -->
+        <div class="fixed-header">
+            <div class="header-content">
+                
+                <!-- Sélecteur de langue -->
+                <div class="language-selector">
+                    <label for="languageSelect">🌍</label>
+                    <select id="languageSelect" onchange="changeLanguage(this.value)">
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                        <option value="el" selected>Ελληνικά</option>
+                    </select>
+                </div>
+                
+                <!-- En-tête avec logo et titre -->
+                <div class="title-section">
+                    <img id="projectLogo" src="" alt="Logo" class="project-logo" style="display: none;">
+                    <h1>🌱 Accessions des Rodopes</h1>
+                </div>
+                
+                <!-- Instructions de commande -->
+                <div class="ordering-instructions" id="orderingInstructions">
+                    <!-- Instructions chargées dynamiquement depuis online_data_management.ordering_instructions -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- === ZONE DES MESSAGES === -->
+        <div class="message-area">
+            <div id="message"></div>
+        </div>
+        
+        <!-- === SYSTÈME DE SÉLECTION === -->
+        <div class="selection-system" id="selectionSystem">
+            <div class="selection-counter" id="selectionCounter">
+                0 variété(s) sélectionnée(s) / 12 maximum
+            </div>
+            
+            <div class="contact-form">
+                <!-- Première ligne : Nom, Email, Téléphone, Nom du payeur -->
+                <div class="form-row form-row-fields">
+                    <div class="field-container">
+                        <label for="userName">Nom <span class="required-asterisk">*</span></label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    <div class="field-container">
+                        <label for="userEmail">Email <span class="required-asterisk">*</span></label>
+                        <input type="email" id="userEmail" required>
+                    </div>
+                    <div class="field-container">
+                        <label for="userPhone">Téléphone <span class="required-asterisk">*</span></label>
+                        <input type="tel" id="userPhone" required>
+                    </div>
+                    <div class="field-container">
+                        <label for="payerName">Nom du payeur <span class="required-asterisk">*</span></label>
+                        <input type="text" id="payerName" required>
+                    </div>
+                </div>
+                
+                <!-- Deuxième ligne : Adresse d'expédition + Bouton -->
+                <div class="form-row form-row-address">
+                    <div class="address-container">
+                        <div class="address-radio-group">
+                            <label>
+                                <input type="radio" id="postalAddressRadio" name="addressType" value="postal" required>
+                                <span id="postalAddressLabel">Your postal address</span>
+                                <span class="required-asterisk">*</span>
+                            </label>
+                            <span class="or-text" id="addressOrText">or</span>
+                            <label>
+                                <input type="radio" id="boxNowAddressRadio" name="addressType" value="boxnow" required>
+                                <span id="boxNowAddressLabel">a BOX NOW address</span>
+                                <span class="required-asterisk">*</span>
+                            </label>
+                        </div>
+                        <textarea id="userMessage" placeholder="Votre adresse complète..." required></textarea>
+                    </div>
+                    <div class="button-container">
+                        <button class="send-button" id="sendEmailButton" onclick="handleSendOrder()" disabled>
+                            📧 Envoyer
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="selected-varieties" id="selectedVarietiesList" style="display: none;">
+                <h4>Sélectionnées :</h4>
+                <ul id="selectedVarietiesUL"></ul>
+            </div>
+        </div>
+        
+        <!-- === ZONE DE TABLEAU === -->
+                <script>
+                // Les boutons radio gèrent eux-mêmes l'exclusivité, aucune fonction JS nécessaire
+                </script>
+        <div class="table-area">
+            <div class="table-container">
+                <div id="table-scroll" class="table-scroll">
+                    <!-- Le tableau sera injecté ici -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- === FOOTER === -->
+        <div class="footer">
+            <p>Données en provenance de Directus Σπορίτες Ροδόπης - Dernière consultation: <span id="lastUpdate"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // ====================================================================
+        // CONFIGURATION DE L'APPLICATION
+        // ====================================================================
+        
+        /** URL de base de l'API Directus */
+        const API_BASE_URL = 'https://rodopis.seedroutes.org';
+        
+        // ====================================================================
+        // VARIABLES GLOBALES
+        // ====================================================================
+        
+        /** Langue courante de l'interface (el=grec par défaut) */
+        let currentLanguage = 'el';
+        
+        /** Données des accessions chargées depuis l'API */
+        let accessions = [];
+        
+        /** Variétés sélectionnées par l'utilisateur pour la commande */
+        let selectedVarieties = [];
+        
+        /** Colonne courante pour le tri */
+        let sortColumn = '';
+        
+        /** Direction du tri (asc/desc) */
+        let sortDirection = 'asc';
+        
+        // ====================================================================
+        // CONFIGURATION DES COLONNES
+        // ====================================================================
+        
+        /** Configuration des colonnes avec priorités et affichage responsive */
+        const COLUMN_CONFIG = {
+            'code': { priority: 'high', essential: true, minWidth: 80 },
+            'var_name': { priority: 'high', essential: true, minWidth: 120 },
+            'species': { priority: 'medium', essential: false, minWidth: 100 },
+            'category': { priority: 'low', essential: false, minWidth: 100 },
+            'description': { priority: 'medium', essential: false, minWidth: 150 },
+            'actor': { priority: 'medium', essential: false, minWidth: 100 },
+            'farm': { priority: 'low', essential: false, minWidth: 100 },
+            'image': { priority: 'low', essential: false, minWidth: 80 }
+        };
+        
+        /** Colonnes sélectionnées par l'utilisateur (par défaut toutes sauf category) */
+        let selectedColumns = ['code', 'var_name', 'species', 'description', 'actor', 'farm', 'image'];
+        
+        /** Mapping des champs de configuration Directus vers les clés internes */
+        const DIRECTUS_COLUMN_MAPPING = {
+            'odm_Variety_code': 'code',
+            'odd_cat_name': 'category', 
+            'odm_spe_name': 'species',
+            'odm_var_name': 'var_name',
+            'odm_var_description': 'description',
+            'odm_var_image_1': 'image',
+            'odm_act_surname_name': 'actor',
+            'odm_act_farm_name': 'farm'
+        };
+        
+        // ====================================================================
+        // DICTIONNAIRE DE TRADUCTIONS MULTILINGUES
+        // ====================================================================
+        
+        /**
+         * Dictionnaire contenant toutes les traductions pour l'interface
+         * Langues supportées: français (fr), anglais (en), grec (el)
+         */
+        const TRANSLATIONS = {
+            'fr': {
+                title: '🌱 Accessions des Rodopes',
+                successMessage: '✅ Données chargées avec succès!',
+                successCount: 'accession(s) visible(s) en ligne.',
+                errorTitle: '❌ Erreur de chargement',
+                footerText: 'Données en provenance de Directus Σπορίτες Ροδόπης - Dernière consultation:',
+                sortHelp: '',
+                selection: {
+                    counter: 'variété(s) sélectionnée(s)',
+                    maximum: 'maximum',
+                    yourName: 'Votre nom',
+                    yourEmail: 'Votre email',
+                    yourPhone: 'Votre téléphone',
+                    payerName: 'Nom du payeur',
+                    postalAddress: 'Adresse postale',
+                    boxNowAddress: 'Adresse BOX NOW',
+                    addressOr: 'ou',
+                    message: 'Adresse et code postale <a href="https://boxnow.gr/locker-finder" target="_blank">BOX NOW</a> *',
+                    messagePlaceholder: 'Votre adresse complète...',
+                    sendButton: '📧 Envoyer ma demande',
+                    selectedVarieties: 'Variétés sélectionnées :',
+                    selectVariety: 'Sélectionner'
+                },
+                email: {
+                    subject: 'Demande de variétés - Accessions des Rodopes',
+                    greeting: 'Bonjour,',
+                    requestText: 'Je souhaiterais recevoir des graines pour les variétés suivantes :',
+                    contactInfo: '--- Mes coordonnées ---',
+                    nameLabel: 'Nom:',
+                    emailLabel: 'Email:',
+                    phoneLabel: 'Téléphone:',
+                    payerLabel: 'Nom du payeur:',
+                    addressTypeLabel: 'Type d\'adresse:',
+                    messageLabel: 'Adresse d\'expédition:',
+                    thankYou: 'Merci pour votre attention.',
+                    regards: 'Cordialement'
+                },
+                fields: {
+                    'code': 'Code',
+                    'category': 'Catégorie',
+                    'species': 'Espèce',
+                    'var_name': 'Nom Variété',
+                    'description': 'Description',
+                    'image': 'Image',
+                    'actor': 'Cultivateur',
+                    'farm': 'Ferme'
+                }
+            },
+            'en': {
+                title: '🌱 Rhodope Accessions',
+                successMessage: '✅ Data loaded successfully!',
+                successCount: 'accession(s) visible online.',
+                errorTitle: '❌ Loading error',
+                footerText: 'Data from Directus Σπορίτες Ροδόπης - Last consultation:',
+                sortHelp: '',
+                selection: {
+                    counter: 'variety(ies) selected',
+                    maximum: 'maximum',
+                    yourName: 'Your name',
+                    yourEmail: 'Your email',
+                    yourPhone: 'Your phone',
+                    payerName: 'Payer name',
+                    postalAddress: 'Postal address',
+                    boxNowAddress: 'BOX NOW address',
+                    addressOr: 'or',
+                    message: 'Postal address and code post <a href="https://boxnow.gr/locker-finder" target="_blank">BOX NOW</a> address *',
+                    messagePlaceholder: 'Complete address...',
+                    sendButton: '📧 Send my request',
+                    selectedVarieties: 'Selected varieties:',
+                    selectVariety: 'Select'
+                },
+                email: {
+                    subject: 'Variety Request - Rhodope Accessions',
+                    greeting: 'Hello,',
+                    requestText: 'I would like to receive seeds for the following varieties:',
+                    contactInfo: '--- My contact information ---',
+                    nameLabel: 'Name:',
+                    emailLabel: 'Email:',
+                    phoneLabel: 'Phone:',
+                    payerLabel: 'Payer name:',
+                    addressTypeLabel: 'Address type:',
+                    messageLabel: 'Shipping address:',
+                    thankYou: 'Thank you for your attention.',
+                    regards: 'Best regards'
+                },
+                fields: {
+                    'code': 'Code',
+                    'category': 'Category',
+                    'species': 'Species',
+                    'var_name': 'Variety Name',
+                    'description': 'Description',
+                    'image': 'Image',
+                    'actor': 'Cultivator',
+                    'farm': 'Farm'
+                }
+            },
+            'el': {
+                title: '🌱 Συλλογές Ροδόπης',
+                successMessage: '✅ Τα δεδομένα φορτώθηκαν με επιτυχία!',
+                successCount: 'συλλογή(ές) ορατή(ές) στο διαδίκτυο.',
+                errorTitle: '❌ Σφάλμα φόρτωσης',
+                footerText: 'Δεδομένα από Directus Σπορίτες Ροδόπης - Τελευταία επίσκεψη:',
+                sortHelp: '',
+                selection: {
+                    counter: 'ποικιλία(ες) επιλεγμένη(ες)',
+                    maximum: 'μέγιστο',
+                    yourName: 'Το όνομά σας',
+                    yourEmail: 'Το email σας',
+                    yourPhone: 'κινητό τηλέφωνο',
+                    payerName: 'Όνομα καταθέτη',
+                    postalAddress: 'ELTA',
+                    boxNowAddress: 'BOX NOW',
+                    addressOr: 'ή',
+                    message: 'Διευθυνοη και ΤΚ <a href="https://boxnow.gr/locker-finder" target="_blank">BOX NOW</a> *',
+                    messagePlaceholder: 'Διευθυνοη και TK',
+                    sendButton: '📧 Αποστολή αιτήματος',
+                    selectedVarieties: 'Επιλεγμένες ποικιλίες:',
+                    selectVariety: 'Επιλογή'
+                },
+                columns: {
+                    title: '🔧 Διαχείριση Στηλών',
+                    subtitle: 'Επιλέξτε τις στήλες που θα εμφανιστούν στον πίνακα',
+                    selected: 'στήλες επιλεγμένες',
+                    maxDisplayed: 'μέγιστο εμφανίζονται ανάλογα με την οθόνη',
+                    warningTooMany: 'Πάρα πολλές στήλες επιλεγμένες για αυτή την οθόνη. Θα εμφανιστούν μόνο οι στήλες προτεραιότητας.',
+                    resetButton: 'Επαναφορά',
+                    applyButton: 'Εφαρμογή'
+                },
+                email: {
+                    subject: 'Αίτημα Ποικιλιών - Συλλογές Ροδόπης',
+                    greeting: 'Γεια σας,',
+                    requestText: 'Θα θέλατε να λάβω σπόρους για τις ακόλουθες ποικιλίες:',
+                    contactInfo: '--- Τα στοιχεία επικοινωνίας μου ---',
+                    nameLabel: 'Όνομα:',
+                    emailLabel: 'Email:',
+                    phoneLabel: 'κινητό τηλέφωνο:',
+                    payerLabel: 'Όνομα καταθέτη:',
+                    addressTypeLabel: 'Τύπος διεύθυνσης:',
+                    messageLabel: 'Διεύθυνση αποστολής:',
+                    thankYou: 'Σας ευχαριστώ για την προσοχή σας.',
+                    regards: 'Με εκτίμηση'
+                },
+                fields: {
+                    'code': 'Κωδικός',
+                    'category': 'Κατηγορία',
+                    'species': 'Είδος',
+                    'var_name': 'Όνομα Ποικιλίας',
+                    'description': 'Περιγραφή',
+                    'image': 'Εικόνα',
+                    'actor': 'Καλλιεργητής',
+                    'farm': 'Φάρμα'
+                }
+            }
+        };
+        
+        // ====================================================================
+        // UTILITAIRES DE TRADUCTION
+        // ====================================================================
+        
+        /**
+         * Récupère les traductions pour la langue courante
+         * @returns {Object} Objet contenant les traductions
+         */
+        function getCurrentTranslations() {
+            return TRANSLATIONS[currentLanguage];
+        }
+        
+        // ====================================================================
+        // GESTION DES LANGUES
+        // ====================================================================
+        
+        /**
+         * Change la langue de l'interface
+         * @param {string} lang - Code de la langue (fr, en, el)
+         */
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            updateInterface();
+            
+            // Supprimer les anciennes aides au tri (fonctionnalité désactivée)
+            const sortHelp = document.getElementById('sortHelp');
+            if (sortHelp) {
+                sortHelp.innerHTML = `<small>${TRANSLATIONS[lang].sortHelp}</small>`;
+            }
+            
+            // Recharger les données pour appliquer les nouvelles traductions
+            loadAccessions();
+        }
+        
+        /**
+         * Met à jour l'interface utilisateur avec les traductions de la langue courante
+         */
+        function updateInterface() {
+            const t = getCurrentTranslations();
+            
+            // Mise à jour du titre principal (utiliser le titre personnalisé depuis Directus si disponible)
+            let pageTitle = t.title;
+            if (window.customTitles && window.customTitles[currentLanguage] && window.customTitles[currentLanguage].trim() !== '') {
+                pageTitle = window.customTitles[currentLanguage];
+            }
+            document.querySelector('h1').textContent = pageTitle;
+            
+            // Mettre à jour aussi le title de la page HTML
+            document.title = pageTitle;
+            
+            // Mise à jour du footer avec la date de dernière consultation
+            document.querySelector('.footer p').innerHTML = `${t.footerText} <span id="lastUpdate"></span>`;
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString(
+                currentLanguage === 'el' ? 'el-GR' : currentLanguage === 'en' ? 'en-GB' : 'fr-FR'
+            );
+            
+            // Mettre à jour l'interface de sélection si elle est activée
+            if (window.selectionConfig && window.selectionConfig.enabled) {
+                updateSelectionInterface();
+            }
+            
+            // Recréer le tableau avec les nouvelles traductions
+            if (accessions && accessions.length > 0) {
+                createTable(accessions);
+            }
+        }
+        
+        // ====================================================================
+        // GESTION DES COLONNES
+        // ====================================================================
+        
+        /**
+         * Calcule le nombre maximum de colonnes affichables (fixé à 8)
+         * @returns {number} Nombre maximum de colonnes
+         */
+        function getMaxDisplayableColumns() {
+            return 8; // Limite fixe définie par l'utilisateur
+        }
+        
+        /**
+         * Obtient les colonnes à afficher selon la sélection et les priorités
+         * @returns {Array} Liste des clés des colonnes à afficher
+         */
+        function getDisplayedColumns() {
+            const maxColumns = getMaxDisplayableColumns();
+            
+            if (selectedColumns.length <= maxColumns) {
+                return selectedColumns;
+            }
+            
+            // Trop de colonnes : prioriser par ordre d'importance
+            const priorityOrder = ['high', 'medium', 'low'];
+            let displayedColumns = [];
+            
+            for (const priority of priorityOrder) {
+                const columnsOfPriority = selectedColumns.filter(col => 
+                    COLUMN_CONFIG[col] && COLUMN_CONFIG[col].priority === priority
+                );
+                
+                for (const col of columnsOfPriority) {
+                    if (displayedColumns.length < maxColumns) {
+                        displayedColumns.push(col);
+                    }
+                }
+            }
+            
+            return displayedColumns;
+        }
+
+
+        
+        /**
+         * Charge la configuration des colonnes depuis Directus
+         * @param {Object} onlineManagement - Configuration depuis l'API
+         */
+        function loadColumnConfigurationFromDirectus(onlineManagement) {
+            selectedColumns = [];
+            
+            // Vérifier si les nouveaux champs de configuration existent
+            const hasNewFields = Object.keys(DIRECTUS_COLUMN_MAPPING).some(field => 
+                onlineManagement.hasOwnProperty(field)
+            );
+            
+            if (hasNewFields) {
+                // Parcourir le mapping et vérifier quels champs sont activés dans Directus
+                Object.keys(DIRECTUS_COLUMN_MAPPING).forEach(directusField => {
+                    const internalKey = DIRECTUS_COLUMN_MAPPING[directusField];
+                    
+                    if (onlineManagement[directusField] === true) {
+                        selectedColumns.push(internalKey);
+                    }
+                });
+            } else {
+                // Configuration par défaut (toutes les colonnes sauf category)
+                selectedColumns = ['code', 'var_name', 'species', 'description', 'actor', 'farm', 'image'];
+            }
+            
+            // S'assurer qu'au moins une colonne essentielle est présente
+            const hasEssentialColumn = selectedColumns.some(col => 
+                COLUMN_CONFIG[col] && COLUMN_CONFIG[col].essential
+            );
+            
+            if (!hasEssentialColumn) {
+                selectedColumns.unshift('code');
+            }
+            
+            // Limiter à 8 colonnes maximum
+            if (selectedColumns.length > 8) {
+                selectedColumns = selectedColumns.slice(0, 8);
+            }
+            
+            // Configuration de sécurité : si aucune colonne n'est sélectionnée, utiliser un minimum
+            if (selectedColumns.length === 0) {
+                selectedColumns = ['code', 'var_name', 'species'];
+            }
+        }
+        
+        // ====================================================================
+        // GESTION DES MESSAGES UTILISATEUR
+        // ====================================================================
+        
+        /**
+         * Affiche un message temporaire à l'utilisateur
+         * @param {string} message - Contenu du message
+         * @param {string} type - Type de message ('error' ou 'success')
+         */
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.getElementById('message');
+            const className = type === 'error' ? 'error' : 'success';
+            messageDiv.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            // Auto-suppression du message après 5 secondes
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        // ====================================================================
+        // TRAITEMENT ET FORMATAGE DES DONNÉES
+        // ====================================================================
+        
+        /**
+         * Extrait et nettoie une valeur d'une accession selon la clé demandée
+         * @param {Object} accession - Objet accession depuis l'API
+         * @param {string} key - Clé du champ à extraire
+         * @returns {string} Valeur nettoyée (vide si non définie)
+         */
+
+        function getValue(accession, key) {
+            switch(key) {
+                case 'code':
+                    return accession.varieties_selection?.code || '';
+                case 'category':
+                    const category = accession.varieties_selection?.cat_name;
+                    if (!category || category.trim() === '' || category.trim().toLowerCase().includes('not defined')) {
+                        return '';
+                    }
+                    return category.trim();
+                case 'species':
+                    const species = accession.varieties_selection?.spe_name;
+                    if (!species || species.trim() === '' || species.trim().toLowerCase().includes('not defined')) {
+                        return '';
+                    }
+                    return species.trim();
+                case 'var_name':
+                    const varName = accession.varieties_selection?.var_name;
+                    if (!varName || varName.trim() === '' || varName.trim().toLowerCase().includes('not defined')) {
+                        return '';
+                    }
+                    return varName.trim();
+                case 'description':
+                    const description = accession.varieties_selection?.var_description;
+                    if (!description || description.trim() === '' || description.trim().toLowerCase().includes('not defined')) {
+                        return '';
+                    }
+                    return description.trim();
+                case 'image':
+                    return accession.varieties_selection?.var_image_1 ? 'Image' : '';
+                case 'actor':
+                    const actor = accession.actors_selection;
+                    if (!actor) return '';
+                    
+                    const surname = actor.act_surname || '';
+                    const firstname = actor.act_first_name || '';
+                    
+                    const cleanSurname = surname.trim().toLowerCase().includes('not defined') ? '' : surname.trim();
+                    const cleanFirstname = firstname.trim().toLowerCase().includes('not defined') ? '' : firstname.trim();
+                    
+                    return `${cleanSurname} ${cleanFirstname}`.trim();
+                case 'farm':
+                    const farm = accession.actors_selection?.act_farm_name;
+                    if (!farm || farm.trim() === '' || farm.trim().toLowerCase().includes('not defined')) {
+                        return '';
+                    }
+                    return farm.trim();
+                default:
+                    return accession[key] || '';
+            }
+        }
+        
+        /**
+         * Formate une valeur d'accession pour l'affichage dans le tableau
+         * Gère les valeurs nulles/vides et les types spéciaux (images, booléens)
+         * @param {Object} accession - Objet accession depuis l'API
+         * @param {string} fieldKey - Clé du champ à formater
+         * @returns {string} HTML formaté pour l'affichage
+         */
+        function formatValue(accession, fieldKey) {
+            if (!accession) {
+                return '<em style="color: #999;">--</em>';
+            }
+            
+            switch(fieldKey) {
+                case 'code':
+                    const code = accession.varieties_selection?.code;
+                    if (!code || code.trim() === '' || code.trim().toLowerCase().includes('not defined')) {
+                        return '<em style="color: #999;">--</em>';
+                    }
+                    return code.trim();
+                    
+                case 'category':
+                    const category = accession.varieties_selection?.cat_name;
+                    if (!category || category.trim() === '' || category.trim().toLowerCase().includes('not defined')) {
+                        return '<em style="color: #999;">--</em>';
+                    }
+                    return category.trim();
+                    
+                case 'species':
+                    const species = accession.varieties_selection?.spe_name;
+                    if (!species || species.trim() === '' || species.trim().toLowerCase().includes('not defined')) {
+                        return '<em style="color: #999;">--</em>';
+                    }
+                    return species.trim();
+                    
+                case 'var_name':
+                    const varName = accession.varieties_selection?.var_name;
+                    if (!varName || varName.trim() === '' || varName.trim().toLowerCase().includes('not defined')) {
+                        return '<em style="color: #999;">--</em>';
+                    }
+                    return varName.trim();
+                    
+                case 'description':
+                    const description = accession.varieties_selection?.var_description;
+                    if (!description || description.trim() === '' || description.trim().toLowerCase().includes('not defined')) {
+                        return '<em style="color: #999;">--</em>';
+                    }
+                    return description.trim();
+                    
+                case 'image':
+                    const imageValue = accession.varieties_selection?.var_image_1;
+                    if (imageValue) {
+                        const imageUrl = `${API_BASE_URL}/assets/${imageValue}?width=80&height=60&fit=cover`;
+                        return `<img src="${imageUrl}" alt="Image variété" style="max-width: 80px; max-height: 60px; object-fit: cover;">`;
+                    }
+                    return '<em style="color: #999;">--</em>';
+                    
+                case 'actor':
+                    const actor = accession.actors_selection;
+                    if (!actor) return '<em style="color: #999;">--</em>';
+                    
+                    const surname = actor.act_surname || '';
+                    const firstname = actor.act_first_name || '';
+                    
+                    const cleanSurname = surname.trim().toLowerCase().includes('not defined') ? '' : surname.trim();
+                    const cleanFirstname = firstname.trim().toLowerCase().includes('not defined') ? '' : firstname.trim();
+                    
+                    const fullName = `${cleanSurname} ${cleanFirstname}`.trim();
+                    return fullName || '<em style="color: #999;">--</em>';
+                    
+                case 'farm':
+                    const farm = accession.actors_selection?.act_farm_name;
+                    if (!farm || farm.trim() === '' || farm.trim().toLowerCase().includes('not defined')) {
+                        return '<em style="color: #999;">--</em>';
+                    }
+                    return farm.trim();
+                    
+                default:
+                    const value = accession[fieldKey];
+                    if (value === null || value === undefined) {
+                        return '<em style="color: #999;">--</em>';
+                    }
+                    if (typeof value === 'boolean') {
+                        return value ? 'Oui' : 'Non';
+                    }
+                    return String(value);
+            }
+        }
+        
+        // ====================================================================
+        // GÉNÉRATION ET AFFICHAGE DU TABLEAU
+        // ====================================================================
+        
+        /**
+         * Crée et affiche le tableau principal des accessions
+         * Inclut les cases à cocher de sélection si la fonctionnalité est activée
+         * @param {Array} data - Tableau des accessions à afficher
+         */
+        function createTable(data) {
+            // Stockage global des accessions pour utilisation dans d'autres fonctions
+            accessions = data;
+            
+            // Vérification des données d'entrée
+            if (!data || data.length === 0) {
+                const tableScroll = document.getElementById('table-scroll');
+                if (tableScroll) {
+                    tableScroll.innerHTML = '<div class="no-data">Aucune donnée à afficher</div>';
+                }
+                return;
+            }
+            
+            const t = getCurrentTranslations();
+            const displayedColumns = getDisplayedColumns();
+            
+            let tableHTML = '<table>';
+            
+            // ---- CONSTRUCTION DE L'EN-TÊTE ----
+            tableHTML += '<thead><tr>';
+            
+            // Colonne de sélection (si la fonctionnalité est activée)
+            if (window.selectionConfig && window.selectionConfig.enabled) {
+                tableHTML += `<th style="width: 40px; text-align: center;">${t.selection.selectVariety}</th>`;
+            }
+            
+            // Colonnes de données
+            displayedColumns.forEach(fieldKey => {
+                const label = t.fields[fieldKey];
+                tableHTML += `<th>${label}</th>`;
+            });
+            tableHTML += '</tr></thead>';
+            
+            // ---- CONSTRUCTION DU CORPS DU TABLEAU ----
+            tableHTML += '<tbody>';
+            // Génération des lignes de données
+            data.forEach((item, index) => {
+                tableHTML += '<tr>';
+                
+                // Case à cocher de sélection (si activée)
+                if (window.selectionConfig && window.selectionConfig.enabled) {
+                    const varietyId = item.id_accession;
+                    tableHTML += `<td style="text-align: center;"><input type="checkbox" class="variety-checkbox" data-variety-id="${varietyId}" data-variety-index="${index}" onchange="handleVarietySelection(this)"></td>`;
+                }
+                
+                // Données de l'accession
+                displayedColumns.forEach(fieldKey => {
+                    const value = formatValue(item, fieldKey);
+                    tableHTML += `<td>${value}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+            tableHTML += '</tbody></table>';
+            
+            // Injection du HTML dans le conteneur
+            const tableScroll = document.getElementById('table-scroll');
+            if (tableScroll) {
+                tableScroll.innerHTML = tableHTML;
+            }
+        }
+
+        // ====================================================================
+        // SYSTÈME DE SÉLECTION ET COMMANDE DE VARIÉTÉS
+        // ====================================================================
+        
+        /**
+         * Configure et affiche le système de sélection des variétés
+         * Activé uniquement si la configuration Directus l'autorise
+         */
+        function setupSelectionSystem() {
+            const selectionSystem = document.getElementById('selectionSystem');
+            
+            if (selectionSystem) {
+                selectionSystem.style.display = 'block';
+                updateSelectionInterface();
+                
+                // Recréer le tableau pour inclure les cases à cocher
+                if (accessions && accessions.length > 0) {
+                    createTable(accessions);
+                }
+            }
+        }
+        
+        /**
+         * Met à jour l'interface de sélection avec les traductions de la langue courante
+         */
+        function updateSelectionInterface() {
+            const t = getCurrentTranslations();
+            const config = window.selectionConfig;
+            
+            if (!config) return;
+            
+            // Mise à jour du compteur de sélections
+            const counter = document.getElementById('selectionCounter');
+            if (counter) {
+                counter.textContent = `${selectedVarieties.length} ${t.selection.counter} / ${config.maxSelections} ${t.selection.maximum}`;
+            }
+            
+            // Mise à jour des labels du formulaire de contact
+            const labels = {
+                userName: t.selection.yourName,
+                userEmail: t.selection.yourEmail,
+                userPhone: t.selection.yourPhone,
+                payerName: t.selection.payerName,
+                userMessage: t.selection.message
+            };
+            
+            Object.keys(labels).forEach(id => {
+                const label = document.querySelector(`label[for="${id}"]`);
+                if (label) {
+                    // Tous les champs sont maintenant obligatoires - utiliser innerHTML avec span rouge
+                    const isRequired = true;
+                    let labelText = labels[id];
+                    
+                    // Enlever l'astérisque si elle existe déjà dans le texte
+                    labelText = labelText.replace(/\s*\*\s*$/, '');
+                    
+                    // Pour userMessage, utiliser innerHTML pour supporter le lien HTML
+                    if (id === 'userMessage') {
+                        label.innerHTML = labelText;
+                    } else {
+                        label.innerHTML = labelText + (isRequired ? ' <span class="required-asterisk">*</span>' : '');
+                    }
+                }
+            });
+            
+            // Mise à jour du placeholder du message
+            const messageTextarea = document.getElementById('userMessage');
+            if (messageTextarea) {
+                messageTextarea.placeholder = t.selection.messagePlaceholder;
+            }
+            
+            // Mise à jour des labels des boutons radio d'adresse
+            const postalLabel = document.getElementById('postalAddressLabel');
+            if (postalLabel) {
+                postalLabel.textContent = t.selection.postalAddress;
+            }
+            const boxNowLabel = document.getElementById('boxNowAddressLabel');
+            if (boxNowLabel) {
+                boxNowLabel.textContent = t.selection.boxNowAddress;
+            }
+            const orText = document.getElementById('addressOrText');
+            if (orText) {
+                orText.textContent = t.selection.addressOr;
+            }
+            
+            // Mise à jour du bouton d'envoi
+            const sendButton = document.getElementById('sendEmailButton');
+            if (sendButton) {
+                sendButton.textContent = t.selection.sendButton;
+                sendButton.disabled = selectedVarieties.length === 0;
+            }
+            
+            // Mise à jour de la liste des variétés sélectionnées
+            updateSelectedVarietiesList();
+        }
+        
+        /**
+         * Gère la sélection/désélection d'une variété
+         * Vérifie les limites de sélection et met à jour l'état
+         * @param {HTMLInputElement} checkbox - Case à cocher cliquée
+         */
+        function handleVarietySelection(checkbox) {
+            const varietyId = parseInt(checkbox.dataset.varietyId);
+            const varietyIndex = parseInt(checkbox.dataset.varietyIndex);
+            const variety = accessions[varietyIndex];
+            
+            if (checkbox.checked) {
+                // Vérification de la limite de sélection
+                if (selectedVarieties.length >= window.selectionConfig.maxSelections) {
+                    checkbox.checked = false;
+                    
+                    // Messages d'alerte selon la langue
+                    const alertMessages = {
+                        fr: `Vous ne pouvez sélectionner que ${window.selectionConfig.maxSelections} variétés maximum.`,
+                        en: `You can only select ${window.selectionConfig.maxSelections} varieties maximum.`,
+                        el: `Μπορείτε να επιλέξετε μόνο ${window.selectionConfig.maxSelections} ποικιλίες το μέγιστο.`
+                    };
+                    alert(alertMessages[currentLanguage] || alertMessages.fr);
+                    return;
+                }
+                
+                // Ajout à la liste des sélections
+                selectedVarieties.push({
+                    id: varietyId,
+                    code: variety.varieties_selection?.code || '',
+                    name: variety.varieties_selection?.var_name || '',
+                    category: variety.varieties_selection?.cat_name || '',
+                    species: variety.varieties_selection?.spe_name || ''
+                });
+            } else {
+                // Suppression de la liste des sélections
+                selectedVarieties = selectedVarieties.filter(v => v.id !== varietyId);
+            }
+            
+            updateSelectionInterface();
+        }
+        
+        /**
+         * Met à jour l'affichage de la liste des variétés sélectionnées
+         */
+        function updateSelectedVarietiesList() {
+            const listContainer = document.getElementById('selectedVarietiesList');
+            const listUL = document.getElementById('selectedVarietiesUL');
+            const t = getCurrentTranslations();
+            
+            if (selectedVarieties.length > 0) {
+                listContainer.style.display = 'block';
+                const title = listContainer.querySelector('h4');
+                if (title) title.textContent = t.selection.selectedVarieties;
+                
+                // Génération de la liste HTML
+                listUL.innerHTML = selectedVarieties.map(variety => 
+                    `<li><strong>${variety.code}</strong> - ${variety.name} (${variety.category} - ${variety.species})</li>`
+                ).join('');
+            } else {
+                listContainer.style.display = 'none';
+            }
+        }
+        
+        /**
+         * Encode un texte pour l'utilisation dans un lien mailto
+         * Convertit les retours à la ligne et encode les caractères spéciaux
+         * @param {string} text - Texte à encoder
+         * @returns {string} Texte encodé pour mailto
+         */
+        function encodeForEmail(text) {
+            if (!text) return '';
+            return encodeURIComponent(text).replace(/%0A/g, '%0A').replace(/\n/g, '%0A');
+        }
+
+        /**
+         * Enregistre la commande dans Directus
+         * Crée une entrée dans "distribution" et les lignes de jonction dans "distribution_accessions"
+         * @param {string} firstName - Prénom
+         * @param {string} lastName - Nom
+         * @param {string} email - Email
+         * @param {string} phone - Téléphone
+         * @param {string} payerName - Nom du payeur
+         * @param {string} deliveryMethod - Méthode de livraison (postal ou boxnow)
+         * @param {string} address - Adresse d'expédition
+         * @param {string} message - Message/notes du client
+         * @returns {Promise<number|null>} ID de la distribution créée, ou null en cas d'erreur
+         */
+        async function saveOrderToDirectus(firstName, lastName, email, phone, payerName, deliveryMethod, address, message) {
+            try {
+                console.log('💾 Début de saveOrderToDirectus()');
+                
+                // Données pour la table distribution
+                const distributionData = {
+                    distri_recipients_name: firstName,
+                    distri_recipients_last_name: lastName,
+                    distri_recipients_email: email,
+                    distri_recipients_phone: phone,
+                    distri_recipients_payer_name: payerName,
+                    distri_delivery_method: deliveryMethod,
+                    distri_address_expedition: address,
+                    distri_Message: message
+                };
+                
+                console.log('📤 Envoi des données distribution:', distributionData);
+                
+                // Créer l'entrée dans distribution
+                const distributionResponse = await fetch(`${API_BASE_URL}/items/distribution`, {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(distributionData)
+                });
+                
+                if (!distributionResponse.ok) {
+                    throw new Error(`Erreur HTTP ${distributionResponse.status}: ${distributionResponse.statusText}`);
+                }
+                
+                const distributionResult = await distributionResponse.json();
+                const distributionId = distributionResult.data?.id_distribution;
+                
+                if (!distributionId) {
+                    throw new Error('ID distribution non reçu de l\'API');
+                }
+                
+                console.log('✅ Distribution créée avec l\'ID:', distributionId);
+                
+                // Créer les lignes dans distribution_accessions pour chaque variété
+                console.log('📦 Création des lignes de jonction pour', selectedVarieties.length, 'variétés');
+                
+                for (const variety of selectedVarieties) {
+                    const accessionData = {
+                        distribution_id_distribution: distributionId,
+                        accessions_id_accession: variety.id
+                    };
+                    
+                    console.log('📤 Envoi accession:', accessionData);
+                    
+                    const accessionResponse = await fetch(`${API_BASE_URL}/items/distribution_accessions`, {
+                        method: 'POST',
+                        mode: 'cors',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(accessionData)
+                    });
+                    
+                    if (!accessionResponse.ok) {
+                        console.error(`⚠️ Erreur lors de l'ajout de la variété ${variety.code}:`, accessionResponse.statusText);
+                        // On continue même si une variété échoue
+                    } else {
+                        console.log('✅ Variété', variety.code, 'ajoutée');
+                    }
+                }
+                
+                console.log('✅ Commande enregistrée avec succès - ID:', distributionId);
+                return distributionId;
+                
+            } catch (error) {
+                console.error('❌ Erreur lors de l\'enregistrement de la commande:', error);
+                return null;
+            }
+        }
+
+        /**
+         * Wrapper pour appeler sendSelectionEmail() depuis le HTML onclick
+         * Gère l'async sans avoir besoin de async/await dans le HTML
+         */
+        function handleSendOrder() {
+            sendSelectionEmail().catch(error => {
+                console.error('Erreur non gérée:', error);
+                const t = getCurrentTranslations();
+                showMessage(t.email.errorLabel || 'Une erreur est survenue', 'error');
+            });
+        }
+
+        /**
+         * Enregistre la commande dans Directus et envoie un email de confirmation
+         * Utilise la traduction appropriée selon la langue courante
+         */
+        async function sendSelectionEmail() {
+            console.log('🔧 Début de sendSelectionEmail()');
+            
+            const userName = document.getElementById('userName').value.trim();
+            const userEmail = document.getElementById('userEmail').value.trim();
+            const userPhone = document.getElementById('userPhone').value.trim();
+            const payerName = document.getElementById('payerName').value.trim();
+            const userMessage = document.getElementById('userMessage').value.trim();
+            
+            // Récupération du type d'adresse sélectionné
+            const addressTypeRadio = document.querySelector('input[name="addressType"]:checked');
+            const addressType = addressTypeRadio?.value;
+            
+            const t = getCurrentTranslations();
+            
+            console.log('👤 Données utilisateur:', { userName, userEmail, userPhone, payerName });
+            console.log('📋 Variétés sélectionnées:', selectedVarieties);
+            console.log('⚙️ Configuration:', window.selectionConfig);
+            
+            // Vérifier si selectedVarieties est défini
+            if (typeof selectedVarieties === 'undefined') {
+                console.error('❌ selectedVarieties n\'est pas défini!');
+                alert('Erreur: système de sélection non initialisé');
+                return;
+            }
+            
+            // Vérifier si la configuration est disponible
+            if (!window.selectionConfig) {
+                console.error('❌ Configuration de sélection non disponible!');
+                alert('Erreur: configuration non chargée');
+                return;
+            }
+            
+            console.log('🔧 Debug email - Langue actuelle:', currentLanguage);
+            console.log('📧 Traductions email:', t.email);
+            console.log('👋 Greeting:', t.email.greeting);
+            console.log('📝 Request text:', t.email.requestText);
+            
+            // Messages d'erreur selon la langue
+            const errorMessages = {
+                fr: {
+                    fillFields: 'Veuillez remplir tous les champs obligatoires (nom, email, téléphone, nom du payeur et adresse d\'expédition).',
+                    selectVariety: 'Veuillez sélectionner au moins une variété.',
+                    selectAddressType: 'Veuillez sélectionner le type d\'adresse (adresse postale ou BOX NOW).',
+                    savingOrder: 'Enregistrement de votre commande...',
+                    orderSaved: 'Commande enregistrée avec succès',
+                    orderError: 'Erreur lors de l\'enregistrement de la commande dans le système'
+                },
+                en: {
+                    fillFields: 'Please fill in all required fields (name, email, phone, payer name and shipping address).',
+                    selectVariety: 'Please select at least one variety.',
+                    selectAddressType: 'Please select the address type (postal address or BOX NOW).',
+                    savingOrder: 'Saving your order...',
+                    orderSaved: 'Order saved successfully',
+                    orderError: 'Error saving the order to the system'
+                },
+                el: {
+                    fillFields: 'Παρακαλώ συμπληρώστε όλα τα υποχρεωτικά πεδία (όνομα, email, κινητό τηλέφωνο, όνομα καταθέτη και διεύθυνση αποστολής).',
+                    selectVariety: 'Παρακαλώ επιλέξτε τουλάχιστον μία ποικιλία.',
+                    selectAddressType: 'Παρακαλώ επιλέξτε τον τύπο διεύθυνσης (ταχυδρομική διεύθυνση ή BOX NOW).',
+                    savingOrder: 'Αποθήκευση της παραγγελίας σας...',
+                    orderSaved: 'Η παραγγελία αποθηκεύτηκε με επιτυχία',
+                    orderError: 'Σφάλμα κατά την αποθήκευση της παραγγελίας στο σύστημα'
+                }
+            };
+            
+            const currentErrors = errorMessages[currentLanguage] || errorMessages.fr;
+            
+            // Validation des champs obligatoires
+            if (!userName || !userEmail || !userMessage || !userPhone || !payerName || !addressType) {
+                if (!addressType) {
+                    alert(currentErrors.selectAddressType);
+                } else {
+                    alert(currentErrors.fillFields);
+                }
+                return;
+            }
+            
+            if (selectedVarieties.length === 0) {
+                alert(currentErrors.selectVariety);
+                return;
+            }
+            
+            // Afficher un message de chargement
+            showMessage(currentErrors.savingOrder, 'info');
+            
+            // Split du nom en prénom et nom
+            const nameParts = userName.split(' ');
+            const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : userName;
+            const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+            
+            // Enregistrer la commande dans Directus
+            const distributionId = await saveOrderToDirectus(
+                firstName,
+                lastName,
+                userEmail,
+                userPhone,
+                payerName,
+                addressType,
+                userMessage,
+                userMessage  // Le message est utilisé à la fois comme adresse et note
+            );
+            
+            if (!distributionId) {
+                showMessage(currentErrors.orderError, 'error');
+                console.error('❌ Impossible d\'enregistrer la commande');
+                return;
+            }
+            
+            console.log('✅ Commande enregistrée avec l\'ID:', distributionId);
+            
+            // Construction de l'email avec le numéro de commande
+            const config = window.selectionConfig;
+            const commandNumber = `#${distributionId}`;
+            
+            // Ajouter le numéro de commande au sujet
+            const subjectWithNumber = encodeURIComponent(`${config.emailSubject || t.email.subject} - ${currentErrors.orderSaved} ${commandNumber}`);
+            
+            // Utiliser le texte personnalisé depuis Directus si disponible, sinon utiliser la traduction par défaut
+            let customRequestText = '';
+            if (config.customRequestText && config.customRequestText[currentLanguage]) {
+                customRequestText = config.customRequestText[currentLanguage].trim();
+            }
+            
+            const requestText = customRequestText || t.email.requestText;
+            
+            let emailBody = `${encodeForEmail(t.email.greeting)}%0A%0A`;
+            emailBody += `${encodeForEmail(requestText)}%0A%0A`;
+            
+            // Ajouter le numéro de commande au début de l'email
+            const commandNumberLabel = {
+                fr: 'Numéro de commande:',
+                en: 'Order number:',
+                el: 'Αριθμός παραγγελίας:'
+            }[currentLanguage] || 'Numéro de commande:';
+            
+            emailBody += `${encodeForEmail(commandNumberLabel)} ${encodeForEmail(commandNumber)}%0A%0A`;
+            
+            // Liste des variétés sélectionnées (triée par code)
+            const sortedVarieties = selectedVarieties.slice().sort((a, b) => {
+                if (a.code && b.code) {
+                    return a.code.localeCompare(b.code, 'fr', { sensitivity: 'base' });
+                } else if (a.code) {
+                    return -1;
+                } else if (b.code) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            });
+            sortedVarieties.forEach(variety => {
+                emailBody += `• ${encodeForEmail(variety.code)} - ${encodeForEmail(variety.name)} (${encodeForEmail(variety.category)} - ${encodeForEmail(variety.species)})%0A`;
+            });
+            
+            // Informations de contact
+            emailBody += `%0A${encodeForEmail(t.email.contactInfo)}%0A`;
+            emailBody += `${encodeForEmail(t.email.nameLabel)} ${encodeForEmail(userName)}%0A`;
+            emailBody += `${encodeForEmail(t.email.emailLabel)} ${encodeForEmail(userEmail)}%0A`;
+            
+            if (userPhone) {
+                emailBody += `${encodeForEmail(t.email.phoneLabel)} ${encodeForEmail(userPhone)}%0A`;
+            }
+            
+            if (payerName) {
+                emailBody += `${encodeForEmail(t.email.payerLabel)} ${encodeForEmail(payerName)}%0A`;
+            }
+            
+            // Ajout du type d'adresse
+            if (addressType) {
+                const addressTypeLabel = addressType === 'postal' 
+                    ? t.selection.postalAddress 
+                    : t.selection.boxNowAddress;
+                emailBody += `${encodeForEmail(t.email.addressTypeLabel || 'Type d\'adresse:')} ${encodeForEmail(addressTypeLabel)}%0A`;
+            }
+            
+            if (userMessage) {
+                emailBody += `${encodeForEmail(t.email.messageLabel)} ${encodeForEmail(userMessage)}%0A`;
+            }
+            
+            emailBody += `%0A${encodeForEmail(t.email.thankYou)}%0A%0A${encodeForEmail(t.email.regards)}`;
+            
+            // Ouverture du client email avec les données pré-remplies
+            const mailtoLink = `mailto:${config.contactEmail}?subject=${subjectWithNumber}&body=${emailBody}`;
+            window.location.href = mailtoLink;
+            
+            // Message de succès
+            const successMessages = {
+                fr: `✅ Commande ${commandNumber} enregistrée avec succès. Un email de confirmation a été envoyé à ${userEmail}`,
+                en: `✅ Order ${commandNumber} saved successfully. A confirmation email has been sent to ${userEmail}`,
+                el: `✅ Η παραγγελία ${commandNumber} αποθηκεύτηκε με επιτυχία. Ένα email επιβεβαίωσης έχει σταλεί στο ${userEmail}`
+            };
+            
+            showMessage(successMessages[currentLanguage] || successMessages.fr, 'success');
+            
+            // Réinitialiser le formulaire après un court délai
+            setTimeout(() => {
+                document.getElementById('userName').value = '';
+                document.getElementById('userEmail').value = '';
+                document.getElementById('userPhone').value = '';
+                document.getElementById('payerName').value = '';
+                document.getElementById('userMessage').value = '';
+                document.querySelectorAll('input[name="addressType"]').forEach(radio => radio.checked = false);
+                selectedVarieties = [];
+                document.querySelectorAll('.variety-checkbox').forEach(checkbox => checkbox.checked = false);
+                updateSelectionInterface();
+            }, 2000);
+        }
+
+        // ====================================================================
+        // GESTION DE LA CONFIGURATION DEPUIS DIRECTUS
+        // ====================================================================
+        
+        /**
+         * Vérifie la visibilité de la page et charge la configuration
+         * Récupère les paramètres depuis la table singleton 'online_data_management'
+         * @returns {boolean} true si la page doit être affichée, false sinon
+         */
+        async function checkPageVisibility() {
+            try {
+                console.log('🔧 Tentative de connexion à:', `${API_BASE_URL}/items/online_data_management`);
+                
+                const response = await fetch(`${API_BASE_URL}/items/online_data_management?fields=online_page_visibility,online_visibility_replacement_text,ordering_instructions_Fr,ordering_instructions_En,ordering_instructions_El,selection_enabled,max_selections,contact_email,email_subject,instruction_background_color,instruction_text_color,odm_Variety_code,odd_cat_name,odm_spe_name,odm_var_name,odm_var_description,odm_var_image_1,odm_act_surname_name,odm_act_farm_name,omd_email_requestText_fr,omd_email_requestText_en,omd_email_requestText_el,odm_title_page_fr,odm_title_page_en,odm_title_page_el`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('📡 Réponse API configuration:', response.status, response.statusText);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    const data = result.data;
+                    
+                    // Pour une table singleton, data est directement l'objet (pas un tableau)
+                    let onlineManagement;
+                    if (Array.isArray(data) && data.length > 0) {
+                        onlineManagement = data[0]; // Format tableau (au cas où)
+                    } else if (data && typeof data === 'object') {
+                        onlineManagement = data; // Format singleton
+                    }
+                    
+                    if (onlineManagement) {
+                        console.log('🔧 Données de configuration chargées:', onlineManagement);
+                        console.log('📝 Langue actuelle:', currentLanguage);
+                        
+                        // Stocker les paramètres globalement
+                        window.selectionConfig = {
+                            enabled: onlineManagement.selection_enabled || false,
+                            maxSelections: onlineManagement.max_selections || 5,
+                            contactEmail: onlineManagement.contact_email || '',
+                            emailSubject: onlineManagement.email_subject || 'Demande de graines',
+                            customRequestText: {
+                                fr: onlineManagement.omd_email_requestText_fr || '',
+                                en: onlineManagement.omd_email_requestText_en || '',
+                                el: onlineManagement.omd_email_requestText_el || ''
+                            }
+                        };
+                        
+                        // Stocker les titres personnalisés
+                        window.customTitles = {
+                            fr: onlineManagement.odm_title_page_fr || '',
+                            en: onlineManagement.odm_title_page_en || '',
+                            el: onlineManagement.odm_title_page_el || ''
+                        };
+                        
+                        // Mettre à jour l'interface avec les nouveaux titres
+                        updateInterface();
+                        
+                        console.log('📊 Configuration de sélection:', window.selectionConfig);
+                        
+                        // Afficher les instructions de commande selon la langue
+                        const instructionsDiv = document.getElementById('orderingInstructions');
+                        if (instructionsDiv) {
+                            let instructions = '';
+                            
+                            switch(currentLanguage) {
+                                case 'fr':
+                                    instructions = onlineManagement.ordering_instructions_Fr || '';
+                                    break;
+                                case 'en':
+                                    instructions = onlineManagement.ordering_instructions_En || '';
+                                    break;
+                                case 'el':
+                                    instructions = onlineManagement.ordering_instructions_El || '';
+                                    break;
+                                default:
+                                    instructions = '';
+                            }
+                            
+                            if (instructions && instructions.trim() !== '') {
+                                instructionsDiv.innerHTML = `<small>${instructions}</small>`;
+                                instructionsDiv.style.display = 'block';
+                                
+                                // Appliquer les couleurs personnalisées depuis Directus
+                                if (onlineManagement.instruction_background_color) {
+                                    instructionsDiv.style.backgroundColor = onlineManagement.instruction_background_color;
+                                }
+                                if (onlineManagement.instruction_text_color) {
+                                    instructionsDiv.style.color = onlineManagement.instruction_text_color;
+                                }
+                            } else {
+                                instructionsDiv.style.display = 'none';
+                            }
+                        }
+                        
+                        // Afficher le système de sélection si activé
+                        if (onlineManagement.selection_enabled) {
+                            window.selectionConfig = {
+                                enabled: true,
+                                maxSelections: onlineManagement.max_selections || 12,
+                                contactEmail: onlineManagement.contact_email,
+                                emailSubject: onlineManagement.email_subject || 'Demande de variétés',
+                                customRequestText: {
+                                    fr: onlineManagement.omd_email_requestText_fr || '',
+                                    en: onlineManagement.omd_email_requestText_en || '',
+                                    el: onlineManagement.omd_email_requestText_el || ''
+                                }
+                            };
+                            
+                            // Stocker les titres personnalisés (éviter la duplication)
+                            if (!window.customTitles) {
+                                window.customTitles = {
+                                    fr: onlineManagement.odm_title_page_fr || '',
+                                    en: onlineManagement.odm_title_page_en || '',
+                                    el: onlineManagement.odm_title_page_el || ''
+                                };
+                            }
+                            
+                            setupSelectionSystem();
+                        } else {
+                            const selectionSystem = document.getElementById('selectionSystem');
+                            if (selectionSystem) {
+                                selectionSystem.style.display = 'none';
+                            }
+                        }
+                        
+                        // Charger la configuration des colonnes depuis Directus
+                        loadColumnConfigurationFromDirectus(onlineManagement);
+                        
+                        if (!onlineManagement.online_page_visibility) {
+                            // Page désactivée - afficher le message
+                            const mainContainer = document.querySelector('.main-container');
+                            const offlineMessage = onlineManagement.online_visibility_replacement_text || 'Cette page n\'est pas disponible actuellement.';
+                            
+                            mainContainer.innerHTML = `
+                                <div style="
+                                    display: flex;
+                                    justify-content: center;
+                                    align-items: center;
+                                    min-height: 100vh;
+                                    text-align: center;
+                                    padding: 20px;
+                                    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+                                ">
+                                    <div style="
+                                        background: white;
+                                        padding: 40px;
+                                        border-radius: 15px;
+                                        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                                        max-width: 600px;
+                                        width: 100%;
+                                    ">
+                                        <h2 style="color: #2c5530; margin-bottom: 20px;">🌱 Σπορίτες Ροδόπης</h2>
+                                        <div style="color: #666; font-size: 18px; line-height: 1.6;">
+                                            ${offlineMessage}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            return false; // Page non visible
+                        }
+                    }
+                    return true; // Page visible
+                }
+            } catch (error) {
+                console.error('❌ Erreur détaillée lors de la vérification de visibilité:', error);
+                console.log('🔍 Type d\'erreur:', error.name);
+                console.log('📝 Message d\'erreur:', error.message);
+                console.log('🌐 URL testée:', `${API_BASE_URL}/items/online_data_management`);
+                
+                // Afficher un message d'erreur détaillé à l'utilisateur
+                const tableScroll = document.getElementById('table-scroll');
+                if (tableScroll) {
+                    tableScroll.innerHTML = `
+                        <div class="no-data" style="color: #d32f2f; text-align: left; max-width: 600px; margin: 0 auto;">
+                            <h3>🔧 Diagnostic de connexion</h3>
+                            <p><strong>Problème:</strong> Impossible de se connecter au serveur Directus</p>
+                            <p><strong>URL:</strong> ${API_BASE_URL}</p>
+                            <p><strong>Erreur:</strong> ${error.message}</p>
+                            <hr>
+                            <h4>Solutions possibles:</h4>
+                            <ul>
+                                <li>Vérifiez votre connexion internet</li>
+                                <li>Le serveur Directus est peut-être temporairement indisponible</li>
+                                <li>Problème de CORS (Cross-Origin Resource Sharing)</li>
+                                <li>Vérifiez que l'URL ${API_BASE_URL} est accessible</li>
+                            </ul>
+                            <p><em>Contactez l'administrateur si le problème persiste.</em></p>
+                        </div>
+                    `;
+                }
+                
+                return true; // En cas d'erreur, afficher la page par défaut
+            }
+            return true;
+        }
+
+        /**
+         * Charge le logo du projet depuis les paramètres Directus
+         */
+        async function loadProjectLogo() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/settings?fields=project_logo`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.data && result.data.project_logo) {
+                        const logoUrl = `${API_BASE_URL}/assets/${result.data.project_logo}`;
+                        const logoImg = document.getElementById('projectLogo');
+                        logoImg.src = logoUrl;
+                        logoImg.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.log('Erreur lors du chargement du logo:', error);
+            }
+        }
+        
+        // Supprimer les fonctions dupliquées (déjà définies plus haut)
+        // setupSelectionSystem() et updateSelectionInterface() sont déjà définis
+        // handleVarietySelection() et updateSelectedVarietiesList() sont déjà définis
+
+        // ====================================================================
+        // CHARGEMENT DES DONNÉES PRINCIPALES
+        // ====================================================================
+        
+        /**
+         * Charge les données d'accessions depuis l'API Directus
+         * Gère la visibilité, la configuration et l'affichage
+         */
+        async function loadAccessions() {
+            // Vérification préalable de la visibilité de la page
+            const isVisible = await checkPageVisibility();
+            if (!isVisible) {
+                return; // Page non visible, arrêt du traitement
+            }
+            
+            const tableScroll = document.getElementById('table-scroll');
+            const t = getCurrentTranslations();
+            
+            try {
+                // Indicateur de chargement
+                tableScroll.innerHTML = '<div class="no-data">Chargement...</div>';
+                
+                console.log('🔧 Tentative de chargement des accessions depuis:', `${API_BASE_URL}/items/accessions`);
+                
+                // Chargement du logo du projet
+                loadProjectLogo();
+                
+                // Construction de la requête API
+                const fields = [
+                    'id_accession',
+                    'varieties_selection.code',
+                    'varieties_selection.cat_name',
+                    'varieties_selection.spe_name',
+                    'varieties_selection.var_name',
+                    'varieties_selection.var_description',
+                    'varieties_selection.var_image_1',
+                    'actors_selection.act_surname',
+                    'actors_selection.act_first_name',
+                    'actors_selection.act_farm_name'
+                ].join(',');
+                
+                const url = `${API_BASE_URL}/items/accessions?fields=${fields}&filter[acc_viewable_online][_eq]=true&limit=-1`;
+                
+                // Requête à l'API Directus
+                console.log('📡 Requête API accessions:', url);
+                const response = await fetch(url, {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('📡 Réponse API accessions:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status} - ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                let rawData = result.data || result;
+                
+                // Traitement et affichage des données
+                if (Array.isArray(rawData)) {
+                    // Tri alphanumérique naturel par code
+                    rawData.sort((a, b) => {
+                        const codeA = (a.varieties_selection?.code || '').trim();
+                        const codeB = (b.varieties_selection?.code || '').trim();
+                        
+                        // Codes vides à la fin
+                        if (!codeA) return 1;
+                        if (!codeB) return -1;
+                        
+                        return codeA.localeCompare(codeB, undefined, { numeric: true });
+                    });
+                    
+                    createTable(rawData);
+                    showMessage(`${t.successMessage} ${rawData.length} ${t.successCount}`, 'success');
+                } else {
+                    throw new Error('Format de données inattendu reçu de l\'API');
+                }
+                
+            } catch (error) {
+                console.error('Erreur complète:', error);
+                
+                let errorMessage = `${t.errorTitle}: ` + error.message;
+                showMessage(errorMessage, 'error');
+                
+                // Affichage d'un message d'erreur détaillé
+                tableScroll.innerHTML = `
+                    <div class="no-data" style="color: #d32f2f;">
+                        <strong>${t.errorTitle}</strong><br>
+                        ${errorMessage}<br><br>
+                        <strong>Suggestions:</strong>
+                        <ul style="text-align: left; max-width: 400px; margin: 0 auto;">
+                            <li>Vérifiez que votre instance Directus est accessible</li>
+                            <li>Vérifiez les permissions d'accès à la collection "accessions"</li>
+                            <li>Consultez la console du navigateur (F12) pour plus de détails</li>
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+        
+        // ====================================================================
+        // INITIALISATION DE L'APPLICATION
+        // ====================================================================
+        
+        /**
+         * Point d'entrée principal de l'application
+         * Démarre après que le DOM soit complètement chargé
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Initialisation de l\'application Accessions des Rodopes');
+            
+            // Mise à jour de l'interface avec la langue par défaut (grec)
+            updateInterface();
+            
+            // Chargement initial des données
+            loadAccessions();
+            
+            // Gestionnaire de redimensionnement pour l'affichage responsive
+            window.addEventListener('resize', function() {
+                if (accessions && accessions.length > 0) {
+                    createTable(accessions);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
