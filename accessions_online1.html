@@ -900,6 +900,16 @@
                 font-size: 11px;
             }
         }
+        .order-result { display: none; max-width: 820px; margin: 10px auto; padding: 15px; background: white; border-radius: 5px; }
+        .order-result button { margin: 8px 8px 0 0; }
+        #orderReceipt { display: none; }
+        @media print {
+            html, body { height: auto; overflow: visible; background: white; }
+            body > * { display: none !important; }
+            #orderReceipt { display: block !important; font: 12pt sans-serif; color: black; }
+            #orderReceipt h1 { font-size: 20pt; margin-bottom: 15px; }
+            #orderReceipt p, #orderReceipt li { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+        }
     </style>
 </head>
 
@@ -936,6 +946,11 @@
         <!-- === ZONE DES MESSAGES === -->
         <div class="message-area">
             <div id="message"></div>
+        </div>
+        <div class="order-result" id="orderResult" role="status" aria-live="polite">
+            <p id="orderResultText"></p>
+            <button type="button" class="send-button" id="printReceiptButton" onclick="window.print()"></button>
+            <button type="button" class="send-button" id="newOrderButton" onclick="startNewOrder()"></button>
         </div>
         
         <!-- === SYSTÈME DE SÉLECTION === -->
@@ -981,7 +996,7 @@
                                 <span class="required-asterisk">*</span>
                             </label>
                         </div>
-                        <textarea id="userMessage" placeholder="Votre adresse complète..." required></textarea>
+                        <textarea id="userMessage" aria-label="Adresse d'expédition" placeholder="Votre adresse complète..." required></textarea>
                     </div>
                     <div class="button-container">
                         <button class="send-button" id="sendEmailButton" onclick="handleSendOrder()" disabled>
@@ -1015,6 +1030,7 @@
         </div>
     </div>
 
+    <section id="orderReceipt" aria-label="Order receipt"></section>
     <script>
         // ====================================================================
         // CONFIGURATION DE L'APPLICATION
@@ -1035,6 +1051,8 @@
         
         /** Variétés sélectionnées par l'utilisateur pour la commande */
         let selectedVarieties = [];
+        let orderState = 'ready';
+        const pendingOrderKey = 'rodopis-order-pending';
         
         /** Colonne courante pour le tri */
         let sortColumn = '';
@@ -1297,6 +1315,7 @@
             if (window.selectionConfig && window.selectionConfig.enabled) {
                 updateSelectionInterface();
             }
+            if (orderState !== 'ready') showOrderResult();
             
             // Recréer le tableau avec les nouvelles traductions
             if (accessions && accessions.length > 0) {
@@ -1484,6 +1503,12 @@
          * @param {string} fieldKey - Clé du champ à formater
          * @returns {string} HTML formaté pour l'affichage
          */
+        function escapeHTML(value) {
+            const element = document.createElement('span');
+            element.textContent = String(value);
+            return element.innerHTML;
+        }
+
         function formatValue(accession, fieldKey) {
             if (!accession) {
                 return '<em style="color: #999;">--</em>';
@@ -1495,40 +1520,40 @@
                     if (!code || code.trim() === '' || code.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return code.trim();
+                    return escapeHTML(code.trim());
                     
                 case 'category':
                     const category = accession.varieties_selection?.cat_name;
                     if (!category || category.trim() === '' || category.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return category.trim();
+                    return escapeHTML(category.trim());
                     
                 case 'species':
                     const species = accession.varieties_selection?.spe_name;
                     if (!species || species.trim() === '' || species.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return species.trim();
+                    return escapeHTML(species.trim());
                     
                 case 'var_name':
                     const varName = accession.varieties_selection?.var_name;
                     if (!varName || varName.trim() === '' || varName.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return varName.trim();
+                    return escapeHTML(varName.trim());
                     
                 case 'description':
                     const description = accession.varieties_selection?.var_description;
                     if (!description || description.trim() === '' || description.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return description.trim();
+                    return escapeHTML(description.trim());
                     
                 case 'image':
                     const imageValue = accession.varieties_selection?.var_image_1;
                     if (imageValue) {
-                        const imageUrl = `${API_BASE_URL}/assets/${imageValue}?width=80&height=60&fit=cover`;
+                        const imageUrl = `${API_BASE_URL}/assets/${encodeURIComponent(imageValue)}?width=80&height=60&fit=cover`;
                         return `<img src="${imageUrl}" alt="Image variété" style="max-width: 80px; max-height: 60px; object-fit: cover;">`;
                     }
                     return '<em style="color: #999;">--</em>';
@@ -1544,14 +1569,14 @@
                     const cleanFirstname = firstname.trim().toLowerCase().includes('not defined') ? '' : firstname.trim();
                     
                     const fullName = `${cleanSurname} ${cleanFirstname}`.trim();
-                    return fullName || '<em style="color: #999;">--</em>';
+                    return fullName ? escapeHTML(fullName) : '<em style="color: #999;">--</em>';
                     
                 case 'farm':
                     const farm = accession.actors_selection?.act_farm_name;
                     if (!farm || farm.trim() === '' || farm.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return farm.trim();
+                    return escapeHTML(farm.trim());
                     
                 default:
                     const value = accession[fieldKey];
@@ -1561,7 +1586,7 @@
                     if (typeof value === 'boolean') {
                         return value ? 'Oui' : 'Non';
                     }
-                    return String(value);
+                    return escapeHTML(value);
             }
         }
         
@@ -1616,7 +1641,9 @@
                 // Case à cocher de sélection (si activée)
                 if (window.selectionConfig && window.selectionConfig.enabled) {
                     const varietyId = item.id_accession;
-                    tableHTML += `<td style="text-align: center;"><input type="checkbox" class="variety-checkbox" data-variety-id="${varietyId}" data-variety-index="${index}" onchange="handleVarietySelection(this)"></td>`;
+                    const checked = selectedVarieties.some(v => v.id === String(varietyId)) ? ' checked' : '';
+                    const disabled = orderState !== 'ready' ? ' disabled' : '';
+                    tableHTML += `<td style="text-align: center;"><input type="checkbox" class="variety-checkbox" data-variety-index="${index}" onchange="handleVarietySelection(this)"${checked}${disabled}></td>`;
                 }
                 
                 // Données de l'accession
@@ -1704,6 +1731,7 @@
             const messageTextarea = document.getElementById('userMessage');
             if (messageTextarea) {
                 messageTextarea.placeholder = t.selection.messagePlaceholder;
+                messageTextarea.setAttribute('aria-label', t.email.messageLabel);
             }
             
             // Mise à jour des labels des boutons radio d'adresse
@@ -1723,9 +1751,11 @@
             // Mise à jour du bouton d'envoi
             const sendButton = document.getElementById('sendEmailButton');
             if (sendButton) {
-                sendButton.textContent = t.selection.sendButton;
-                sendButton.disabled = selectedVarieties.length === 0;
+                sendButton.textContent = ORDER_TEXT[currentLanguage].submit;
+                sendButton.disabled = selectedVarieties.length === 0 || orderState !== 'ready';
             }
+            document.querySelectorAll('.contact-form input, .contact-form textarea, .variety-checkbox')
+                .forEach(input => { input.disabled = orderState !== 'ready'; });
             
             // Mise à jour de la liste des variétés sélectionnées
             updateSelectedVarietiesList();
@@ -1737,9 +1767,9 @@
          * @param {HTMLInputElement} checkbox - Case à cocher cliquée
          */
         function handleVarietySelection(checkbox) {
-            const varietyId = parseInt(checkbox.dataset.varietyId);
             const varietyIndex = parseInt(checkbox.dataset.varietyIndex);
             const variety = accessions[varietyIndex];
+            const varietyId = String(variety.id_accession);
             
             if (checkbox.checked) {
                 // Vérification de la limite de sélection
@@ -1785,341 +1815,180 @@
                 const title = listContainer.querySelector('h4');
                 if (title) title.textContent = t.selection.selectedVarieties;
                 
-                // Génération de la liste HTML
-                listUL.innerHTML = selectedVarieties.map(variety => 
-                    `<li><strong>${variety.code}</strong> - ${variety.name} (${variety.category} - ${variety.species})</li>`
-                ).join('');
+                listUL.replaceChildren();
+                selectedVarieties.forEach(variety => {
+                    const item = document.createElement('li');
+                    const code = document.createElement('strong');
+                    code.textContent = variety.code;
+                    item.append(code, document.createTextNode(` - ${variety.name} (${variety.category} - ${variety.species})`));
+                    listUL.appendChild(item);
+                });
             } else {
                 listContainer.style.display = 'none';
             }
         }
         
-        /**
-         * Encode un texte pour l'utilisation dans un lien mailto
-         * Convertit les retours à la ligne et encode les caractères spéciaux
-         * @param {string} text - Texte à encoder
-         * @returns {string} Texte encodé pour mailto
-         */
-        function encodeForEmail(text) {
-            if (!text) return '';
-            return encodeURIComponent(text).replace(/%0A/g, '%0A').replace(/\n/g, '%0A');
+        const ORDER_TEXT = {
+            fr: {
+                submit: 'Enregistrer la commande', print: 'Imprimer / enregistrer en PDF',
+                newOrder: 'Nouvelle commande', title: 'Récapitulatif de commande',
+                number: 'Numéro de commande', date: 'Date', varieties: 'Variétés commandées',
+                saved: 'Commande enregistrée. Utilisez le bouton ci-dessous et choisissez « Enregistrer en PDF » dans la fenêtre d’impression.',
+                uncertain: 'La confirmation de la commande est inconnue. Ne la renvoyez pas avant de contacter les responsables : elle a peut-être déjà été enregistrée.',
+                resetConfirm: 'Avez-vous vérifié que vous pouvez commencer une nouvelle commande sans créer de doublon ?',
+                required: 'Veuillez remplir tous les champs, choisir une adresse et sélectionner au moins une variété.',
+                email: 'Veuillez saisir une adresse email valide.',
+                storage: 'Impossible de protéger la commande contre une nouvelle tentative accidentelle. Vérifiez le stockage du navigateur.'
+            },
+            en: {
+                submit: 'Place order', print: 'Print / save as PDF',
+                newOrder: 'New order', title: 'Order receipt',
+                number: 'Order number', date: 'Date', varieties: 'Ordered varieties',
+                saved: 'Order saved. Use the button below and choose “Save as PDF” in the print dialog.',
+                uncertain: 'The order status is unknown. Contact the organisers before trying again: it may already have been saved.',
+                resetConfirm: 'Have you checked that starting a new order will not create a duplicate?',
+                required: 'Complete all fields, choose an address type and select at least one variety.',
+                email: 'Please enter a valid email address.',
+                storage: 'Unable to protect the order against an accidental retry. Check browser storage.'
+            },
+            el: {
+                submit: 'Καταχώριση παραγγελίας', print: 'Εκτύπωση / αποθήκευση PDF',
+                newOrder: 'Νέα παραγγελία', title: 'Σύνοψη παραγγελίας',
+                number: 'Αριθμός παραγγελίας', date: 'Ημερομηνία', varieties: 'Επιλεγμένες ποικιλίες',
+                saved: 'Η παραγγελία καταχωρίστηκε. Πατήστε το παρακάτω κουμπί και επιλέξτε αποθήκευση ως PDF.',
+                uncertain: 'Η κατάσταση της παραγγελίας δεν είναι γνωστή. Επικοινωνήστε με τους υπεύθυνους πριν δοκιμάσετε ξανά: μπορεί να έχει ήδη καταχωριστεί.',
+                resetConfirm: 'Έχετε ελέγξει ότι η νέα παραγγελία δεν θα δημιουργήσει διπλότυπο;',
+                required: 'Συμπληρώστε όλα τα πεδία, επιλέξτε τύπο διεύθυνσης και τουλάχιστον μία ποικιλία.',
+                email: 'Παρακαλώ εισαγάγετε έγκυρη διεύθυνση email.',
+                storage: 'Δεν είναι δυνατή η προστασία από ακούσια επανάληψη. Ελέγξτε την αποθήκευση του περιηγητή.'
+            }
+        };
+
+        function showOrderResult() {
+            const text = ORDER_TEXT[currentLanguage];
+            const result = document.getElementById('orderResult');
+            result.style.display = orderState === 'ready' || orderState === 'saving' ? 'none' : 'block';
+            document.getElementById('orderResultText').textContent =
+                orderState === 'confirmed' ? text.saved : text.uncertain;
+            const print = document.getElementById('printReceiptButton');
+            print.textContent = text.print;
+            print.style.display = orderState === 'confirmed' ? 'inline-block' : 'none';
+            document.getElementById('newOrderButton').textContent = text.newOrder;
+            updateSelectionInterface();
         }
 
-        /**
-         * Enregistre la commande dans Directus
-         * Crée une entrée dans "distribution" et les lignes de jonction dans "distribution_accessions"
-         * @param {string} firstName - Prénom
-         * @param {string} lastName - Nom
-         * @param {string} email - Email
-         * @param {string} phone - Téléphone
-         * @param {string} payerName - Nom du payeur
-         * @param {string} deliveryMethod - Méthode de livraison (postal ou boxnow)
-         * @param {string} address - Adresse d'expédition
-         * @param {string} message - Message/notes du client
-         * @returns {Promise<number|null>} ID de la distribution créée, ou null en cas d'erreur
-         */
-        async function saveOrderToDirectus(firstName, lastName, email, phone, payerName, deliveryMethod, address, message) {
+        function createOrderReceipt(order, id) {
+            const receipt = document.getElementById('orderReceipt');
+            receipt.replaceChildren();
+            const text = ORDER_TEXT[currentLanguage];
+            const translations = getCurrentTranslations();
+            const addText = (tag, value, parent = receipt) => {
+                const element = document.createElement(tag);
+                element.textContent = value;
+                parent.appendChild(element);
+            };
+            addText('h1', text.title);
+            addText('p', `${text.number}: #${id}`);
+            addText('p', `${text.date}: ${new Date().toLocaleString(currentLanguage)}`);
+            addText('p', `${translations.email.nameLabel} ${order.name}`);
+            addText('p', `${translations.email.emailLabel} ${order.email}`);
+            addText('p', `${translations.email.phoneLabel} ${order.phone}`);
+            addText('p', `${translations.email.payerLabel} ${order.payer}`);
+            addText('p', `${translations.email.addressTypeLabel} ${order.method === 'postal' ? translations.selection.postalAddress : translations.selection.boxNowAddress}`);
+            addText('p', `${translations.email.messageLabel} ${order.address}`);
+            addText('h2', text.varieties);
+            const list = document.createElement('ul');
+            receipt.appendChild(list);
+            order.varieties.forEach(variety => addText('li',
+                `${variety.code} - ${variety.name} (${variety.category} - ${variety.species})`, list));
+        }
+
+        function startNewOrder() {
+            if (orderState === 'uncertain' && !confirm(ORDER_TEXT[currentLanguage].resetConfirm)) return;
             try {
-                console.log('💾 Début de saveOrderToDirectus()');
-                
-                // Données pour la table distribution
-                const distributionData = {
-                    distri_recipients_name: firstName,
-                    distri_recipients_last_name: lastName,
-                    distri_recipients_email: email,
-                    distri_recipients_phone: phone,
-                    distri_recipients_payer_name: payerName,
-                    distri_delivery_method: deliveryMethod,
-                    distri_address_expedition: address,
-                    distri_Message: message
-                };
-                
-                console.log('📤 Envoi des données distribution:', distributionData);
-                
-                // Créer l'entrée dans distribution
-                const distributionResponse = await fetch(`${API_BASE_URL}/items/distribution`, {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(distributionData)
-                });
-                
-                if (!distributionResponse.ok) {
-                    throw new Error(`Erreur HTTP ${distributionResponse.status}: ${distributionResponse.statusText}`);
-                }
-                
-                const distributionResult = await distributionResponse.json();
-                const distributionId = distributionResult.data?.id_distribution;
-                
-                if (!distributionId) {
-                    throw new Error('ID distribution non reçu de l\'API');
-                }
-                
-                console.log('✅ Distribution créée avec l\'ID:', distributionId);
-                
-                // Créer les lignes dans distribution_accessions pour chaque variété
-                console.log('📦 Création des lignes de jonction pour', selectedVarieties.length, 'variétés');
-                
-                for (const variety of selectedVarieties) {
-                    const accessionData = {
-                        distribution_id_distribution: distributionId,
-                        accessions_id_accession: variety.id
-                    };
-                    
-                    console.log('📤 Envoi accession:', accessionData);
-                    
-                    const accessionResponse = await fetch(`${API_BASE_URL}/items/distribution_accessions`, {
-                        method: 'POST',
-                        mode: 'cors',
-                        headers: {
-                            'Accept': 'application/json',
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(accessionData)
-                    });
-                    
-                    if (!accessionResponse.ok) {
-                        console.error(`⚠️ Erreur lors de l'ajout de la variété ${variety.code}:`, accessionResponse.statusText);
-                        // On continue même si une variété échoue
-                    } else {
-                        console.log('✅ Variété', variety.code, 'ajoutée');
-                    }
-                }
-                
-                console.log('✅ Commande enregistrée avec succès - ID:', distributionId);
-                return distributionId;
-                
+                sessionStorage.removeItem(pendingOrderKey);
             } catch (error) {
-                console.error('❌ Erreur lors de l\'enregistrement de la commande:', error);
-                return null;
+                console.error('Order state storage error:', error);
+                alert(ORDER_TEXT[currentLanguage].storage);
+                return;
             }
+            ['userName', 'userEmail', 'userPhone', 'payerName', 'userMessage'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.querySelectorAll('input[name="addressType"], .variety-checkbox')
+                .forEach(input => { input.checked = false; });
+            selectedVarieties = [];
+            document.getElementById('orderReceipt').replaceChildren();
+            orderState = 'ready';
+            showOrderResult();
         }
 
-        /**
-         * Wrapper pour appeler sendSelectionEmail() depuis le HTML onclick
-         * Gère l'async sans avoir besoin de async/await dans le HTML
-         */
-        function handleSendOrder() {
-            sendSelectionEmail().catch(error => {
-                console.error('Erreur non gérée:', error);
-                const t = getCurrentTranslations();
-                showMessage(t.email.errorLabel || 'Une erreur est survenue', 'error');
-            });
-        }
-
-        /**
-         * Enregistre la commande dans Directus et envoie un email de confirmation
-         * Utilise la traduction appropriée selon la langue courante
-         */
-        async function sendSelectionEmail() {
-            console.log('🔧 Début de sendSelectionEmail()');
-            
-            const userName = document.getElementById('userName').value.trim();
-            const userEmail = document.getElementById('userEmail').value.trim();
-            const userPhone = document.getElementById('userPhone').value.trim();
-            const payerName = document.getElementById('payerName').value.trim();
-            const userMessage = document.getElementById('userMessage').value.trim();
-            
-            // Récupération du type d'adresse sélectionné
-            const addressTypeRadio = document.querySelector('input[name="addressType"]:checked');
-            const addressType = addressTypeRadio?.value;
-            
-            const t = getCurrentTranslations();
-            
-            console.log('👤 Données utilisateur:', { userName, userEmail, userPhone, payerName });
-            console.log('📋 Variétés sélectionnées:', selectedVarieties);
-            console.log('⚙️ Configuration:', window.selectionConfig);
-            
-            // Vérifier si selectedVarieties est défini
-            if (typeof selectedVarieties === 'undefined') {
-                console.error('❌ selectedVarieties n\'est pas défini!');
-                alert('Erreur: système de sélection non initialisé');
-                return;
-            }
-            
-            // Vérifier si la configuration est disponible
-            if (!window.selectionConfig) {
-                console.error('❌ Configuration de sélection non disponible!');
-                alert('Erreur: configuration non chargée');
-                return;
-            }
-            
-            console.log('🔧 Debug email - Langue actuelle:', currentLanguage);
-            console.log('📧 Traductions email:', t.email);
-            console.log('👋 Greeting:', t.email.greeting);
-            console.log('📝 Request text:', t.email.requestText);
-            
-            // Messages d'erreur selon la langue
-            const errorMessages = {
-                fr: {
-                    fillFields: 'Veuillez remplir tous les champs obligatoires (nom, email, téléphone, nom du payeur et adresse d\'expédition).',
-                    selectVariety: 'Veuillez sélectionner au moins une variété.',
-                    selectAddressType: 'Veuillez sélectionner le type d\'adresse (adresse postale ou BOX NOW).',
-                    savingOrder: 'Enregistrement de votre commande...',
-                    orderSaved: 'Commande enregistrée avec succès',
-                    orderError: 'Erreur lors de l\'enregistrement de la commande dans le système'
-                },
-                en: {
-                    fillFields: 'Please fill in all required fields (name, email, phone, payer name and shipping address).',
-                    selectVariety: 'Please select at least one variety.',
-                    selectAddressType: 'Please select the address type (postal address or BOX NOW).',
-                    savingOrder: 'Saving your order...',
-                    orderSaved: 'Order saved successfully',
-                    orderError: 'Error saving the order to the system'
-                },
-                el: {
-                    fillFields: 'Παρακαλώ συμπληρώστε όλα τα υποχρεωτικά πεδία (όνομα, email, κινητό τηλέφωνο, όνομα καταθέτη και διεύθυνση αποστολής).',
-                    selectVariety: 'Παρακαλώ επιλέξτε τουλάχιστον μία ποικιλία.',
-                    selectAddressType: 'Παρακαλώ επιλέξτε τον τύπο διεύθυνσης (ταχυδρομική διεύθυνση ή BOX NOW).',
-                    savingOrder: 'Αποθήκευση της παραγγελίας σας...',
-                    orderSaved: 'Η παραγγελία αποθηκεύτηκε με επιτυχία',
-                    orderError: 'Σφάλμα κατά την αποθήκευση της παραγγελίας στο σύστημα'
-                }
+        async function handleSendOrder() {
+            if (orderState !== 'ready') return;
+            const text = ORDER_TEXT[currentLanguage];
+            const emailInput = document.getElementById('userEmail');
+            const order = {
+                name: document.getElementById('userName').value.trim(),
+                email: emailInput.value.trim(),
+                phone: document.getElementById('userPhone').value.trim(),
+                payer: document.getElementById('payerName').value.trim(),
+                address: document.getElementById('userMessage').value.trim(),
+                method: document.querySelector('input[name="addressType"]:checked')?.value,
+                varieties: selectedVarieties.map(variety => ({ ...variety }))
             };
-            
-            const currentErrors = errorMessages[currentLanguage] || errorMessages.fr;
-            
-            // Validation des champs obligatoires
-            if (!userName || !userEmail || !userMessage || !userPhone || !payerName || !addressType) {
-                if (!addressType) {
-                    alert(currentErrors.selectAddressType);
-                } else {
-                    alert(currentErrors.fillFields);
-                }
+            if (!order.name || !order.email || !order.phone || !order.payer ||
+                !order.address || !order.method || !order.varieties.length) {
+                alert(text.required);
                 return;
             }
-            
-            if (selectedVarieties.length === 0) {
-                alert(currentErrors.selectVariety);
+            if (!emailInput.validity.valid) {
+                alert(text.email);
                 return;
             }
-            
-            // Afficher un message de chargement
-            showMessage(currentErrors.savingOrder, 'info');
-            
-            // Split du nom en prénom et nom
-            const nameParts = userName.split(' ');
-            const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : userName;
-            const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
-            
-            // Enregistrer la commande dans Directus
-            const distributionId = await saveOrderToDirectus(
-                firstName,
-                lastName,
-                userEmail,
-                userPhone,
-                payerName,
-                addressType,
-                userMessage,
-                userMessage  // Le message est utilisé à la fois comme adresse et note
-            );
-            
-            if (!distributionId) {
-                showMessage(currentErrors.orderError, 'error');
-                console.error('❌ Impossible d\'enregistrer la commande');
+            try {
+                sessionStorage.setItem(pendingOrderKey, '1');
+            } catch (error) {
+                console.error('Order state storage error:', error);
+                alert(text.storage);
                 return;
             }
-            
-            console.log('✅ Commande enregistrée avec l\'ID:', distributionId);
-            
-            // Construction de l'email avec le numéro de commande
-            const config = window.selectionConfig;
-            const commandNumber = `#${distributionId}`;
-            
-            // Ajouter le numéro de commande au sujet
-            const subjectWithNumber = encodeURIComponent(`${config.emailSubject || t.email.subject} - ${currentErrors.orderSaved} ${commandNumber}`);
-            
-            // Utiliser le texte personnalisé depuis Directus si disponible, sinon utiliser la traduction par défaut
-            let customRequestText = '';
-            if (config.customRequestText && config.customRequestText[currentLanguage]) {
-                customRequestText = config.customRequestText[currentLanguage].trim();
-            }
-            
-            const requestText = customRequestText || t.email.requestText;
-            
-            let emailBody = `${encodeForEmail(t.email.greeting)}%0A%0A`;
-            emailBody += `${encodeForEmail(requestText)}%0A%0A`;
-            
-            // Ajouter le numéro de commande au début de l'email
-            const commandNumberLabel = {
-                fr: 'Numéro de commande:',
-                en: 'Order number:',
-                el: 'Αριθμός παραγγελίας:'
-            }[currentLanguage] || 'Numéro de commande:';
-            
-            emailBody += `${encodeForEmail(commandNumberLabel)} ${encodeForEmail(commandNumber)}%0A%0A`;
-            
-            // Liste des variétés sélectionnées (triée par code)
-            const sortedVarieties = selectedVarieties.slice().sort((a, b) => {
-                if (a.code && b.code) {
-                    return a.code.localeCompare(b.code, 'fr', { sensitivity: 'base' });
-                } else if (a.code) {
-                    return -1;
-                } else if (b.code) {
-                    return 1;
-                } else {
-                    return 0;
-                }
-            });
-            sortedVarieties.forEach(variety => {
-                emailBody += `• ${encodeForEmail(variety.code)} - ${encodeForEmail(variety.name)} (${encodeForEmail(variety.category)} - ${encodeForEmail(variety.species)})%0A`;
-            });
-            
-            // Informations de contact
-            emailBody += `%0A${encodeForEmail(t.email.contactInfo)}%0A`;
-            emailBody += `${encodeForEmail(t.email.nameLabel)} ${encodeForEmail(userName)}%0A`;
-            emailBody += `${encodeForEmail(t.email.emailLabel)} ${encodeForEmail(userEmail)}%0A`;
-            
-            if (userPhone) {
-                emailBody += `${encodeForEmail(t.email.phoneLabel)} ${encodeForEmail(userPhone)}%0A`;
-            }
-            
-            if (payerName) {
-                emailBody += `${encodeForEmail(t.email.payerLabel)} ${encodeForEmail(payerName)}%0A`;
-            }
-            
-            // Ajout du type d'adresse
-            if (addressType) {
-                const addressTypeLabel = addressType === 'postal' 
-                    ? t.selection.postalAddress 
-                    : t.selection.boxNowAddress;
-                emailBody += `${encodeForEmail(t.email.addressTypeLabel || 'Type d\'adresse:')} ${encodeForEmail(addressTypeLabel)}%0A`;
-            }
-            
-            if (userMessage) {
-                emailBody += `${encodeForEmail(t.email.messageLabel)} ${encodeForEmail(userMessage)}%0A`;
-            }
-            
-            emailBody += `%0A${encodeForEmail(t.email.thankYou)}%0A%0A${encodeForEmail(t.email.regards)}`;
-            
-            // Ouverture du client email avec les données pré-remplies
-            const mailtoLink = `mailto:${config.contactEmail}?subject=${subjectWithNumber}&body=${emailBody}`;
-            window.location.href = mailtoLink;
-            
-            // Message de succès
-            const successMessages = {
-                fr: `✅ Commande ${commandNumber} enregistrée avec succès. Un email de confirmation a été envoyé à ${userEmail}`,
-                en: `✅ Order ${commandNumber} saved successfully. A confirmation email has been sent to ${userEmail}`,
-                el: `✅ Η παραγγελία ${commandNumber} αποθηκεύτηκε με επιτυχία. Ένα email επιβεβαίωσης έχει σταλεί στο ${userEmail}`
+            orderState = 'saving';
+            updateSelectionInterface();
+            const names = order.name.split(/\s+/);
+            const data = {
+                distri_recipients_first_name: names.length > 1 ? names.slice(0, -1).join(' ') : order.name,
+                distri_recipients_last_name: names.length > 1 ? names[names.length - 1] : '',
+                distri_recipients_email: order.email,
+                distri_recipients_phone: order.phone,
+                distri_recipients_payer_name: order.payer,
+                distri_delivery_method: order.method,
+                distri_address_expedition: order.address,
+                distribution: order.varieties.map(variety => ({ accessions_id_accession: variety.id }))
             };
-            
-            showMessage(successMessages[currentLanguage] || successMessages.fr, 'success');
-            
-            // Réinitialiser le formulaire après un court délai
-            setTimeout(() => {
-                document.getElementById('userName').value = '';
-                document.getElementById('userEmail').value = '';
-                document.getElementById('userPhone').value = '';
-                document.getElementById('payerName').value = '';
-                document.getElementById('userMessage').value = '';
-                document.querySelectorAll('input[name="addressType"]').forEach(radio => radio.checked = false);
-                selectedVarieties = [];
-                document.querySelectorAll('.variety-checkbox').forEach(checkbox => checkbox.checked = false);
-                updateSelectionInterface();
-            }, 2000);
+            try {
+                const response = await fetch(`${API_BASE_URL}/items/distribution?fields=id_distribution,distribution.accessions_id_accession`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const result = (await response.json()).data;
+                const returned = result?.distribution;
+                const expected = order.varieties.map(variety => variety.id).sort();
+                const received = Array.isArray(returned)
+                    ? returned.map(row => String(row.accessions_id_accession)).sort() : [];
+                if (result?.id_distribution == null || expected.length !== received.length ||
+                    expected.some((id, index) => id !== received[index])) {
+                    throw new Error('Incomplete order confirmation');
+                }
+                createOrderReceipt(order, result.id_distribution);
+                orderState = 'confirmed';
+                sessionStorage.removeItem(pendingOrderKey);
+            } catch (error) {
+                console.error('Order confirmation error:', error);
+                orderState = 'uncertain';
+            }
+            showOrderResult();
         }
 
         // ====================================================================
@@ -2471,6 +2340,12 @@
          */
         document.addEventListener('DOMContentLoaded', function() {
             console.log('🚀 Initialisation de l\'application Accessions des Rodopes');
+            try {
+                if (sessionStorage.getItem(pendingOrderKey)) orderState = 'uncertain';
+            } catch (error) {
+                console.error('Order state storage error:', error);
+                orderState = 'uncertain';
+            }
             
             // Mise à jour de l'interface avec la langue par défaut (grec)
             updateInterface();
