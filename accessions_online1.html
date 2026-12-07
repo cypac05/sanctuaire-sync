@@ -1081,7 +1081,6 @@
         
         /** Mapping des champs de configuration Directus vers les clés internes */
         const DIRECTUS_COLUMN_MAPPING = {
-            'odm_Variety_code': 'code',
             'odd_cat_name': 'category', 
             'odm_spe_name': 'species',
             'odm_var_name': 'var_name',
@@ -1380,6 +1379,7 @@
             );
             
             if (hasNewFields) {
+                selectedColumns.push('code');
                 // Parcourir le mapping et vérifier quels champs sont activés dans Directus
                 Object.keys(DIRECTUS_COLUMN_MAPPING).forEach(directusField => {
                     const internalKey = DIRECTUS_COLUMN_MAPPING[directusField];
@@ -2004,7 +2004,7 @@
             try {
                 console.log('🔧 Tentative de connexion à:', `${API_BASE_URL}/items/online_data_management`);
                 
-                const response = await fetch(`${API_BASE_URL}/items/online_data_management?fields=online_page_visibility,online_visibility_replacement_text,ordering_instructions_Fr,ordering_instructions_En,ordering_instructions_El,selection_enabled,max_selections,contact_email,email_subject,instruction_background_color,instruction_text_color,odm_Variety_code,odd_cat_name,odm_spe_name,odm_var_name,odm_var_description,odm_var_image_1,odm_act_surname_name,odm_act_farm_name,omd_email_requestText_fr,omd_email_requestText_en,omd_email_requestText_el,odm_title_page_fr,odm_title_page_en,odm_title_page_el`, {
+                const response = await fetch(`${API_BASE_URL}/items/online_data_management?fields=online_page_visibility,online_visibility_replacement_text,ordering_instructions_fr,ordering_instructions_en,ordering_instructions_el,selection_enabled,max_selections,instruction_background_color,instruction_text_color,odd_cat_name,odm_spe_name,odm_var_name,odm_var_description,odm_var_image_1,odm_act_surname_name,odm_act_farm_name,odm_title_page_fr,odm_title_page_en,odm_title_page_el`, {
                     method: 'GET',
                     mode: 'cors',
                     headers: {
@@ -2014,6 +2014,9 @@
                 });
                 
                 console.log('📡 Réponse API configuration:', response.status, response.statusText);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
                 
                 if (response.ok) {
                     const result = await response.json();
@@ -2023,8 +2026,11 @@
                     let onlineManagement;
                     if (Array.isArray(data) && data.length > 0) {
                         onlineManagement = data[0]; // Format tableau (au cas où)
-                    } else if (data && typeof data === 'object') {
+                    } else if (data && !Array.isArray(data) && typeof data === 'object') {
                         onlineManagement = data; // Format singleton
+                    }
+                    if (!onlineManagement) {
+                        throw new Error('Configuration Directus vide ou invalide');
                     }
                     
                     if (onlineManagement) {
@@ -2034,14 +2040,7 @@
                         // Stocker les paramètres globalement
                         window.selectionConfig = {
                             enabled: onlineManagement.selection_enabled || false,
-                            maxSelections: onlineManagement.max_selections || 5,
-                            contactEmail: onlineManagement.contact_email || '',
-                            emailSubject: onlineManagement.email_subject || 'Demande de graines',
-                            customRequestText: {
-                                fr: onlineManagement.omd_email_requestText_fr || '',
-                                en: onlineManagement.omd_email_requestText_en || '',
-                                el: onlineManagement.omd_email_requestText_el || ''
-                            }
+                            maxSelections: onlineManagement.max_selections || 12
                         };
                         
                         // Stocker les titres personnalisés
@@ -2063,13 +2062,13 @@
                             
                             switch(currentLanguage) {
                                 case 'fr':
-                                    instructions = onlineManagement.ordering_instructions_Fr || '';
+                                    instructions = onlineManagement.ordering_instructions_fr || '';
                                     break;
                                 case 'en':
-                                    instructions = onlineManagement.ordering_instructions_En || '';
+                                    instructions = onlineManagement.ordering_instructions_en || '';
                                     break;
                                 case 'el':
-                                    instructions = onlineManagement.ordering_instructions_El || '';
+                                    instructions = onlineManagement.ordering_instructions_el || '';
                                     break;
                                 default:
                                     instructions = '';
@@ -2093,27 +2092,6 @@
                         
                         // Afficher le système de sélection si activé
                         if (onlineManagement.selection_enabled) {
-                            window.selectionConfig = {
-                                enabled: true,
-                                maxSelections: onlineManagement.max_selections || 12,
-                                contactEmail: onlineManagement.contact_email,
-                                emailSubject: onlineManagement.email_subject || 'Demande de variétés',
-                                customRequestText: {
-                                    fr: onlineManagement.omd_email_requestText_fr || '',
-                                    en: onlineManagement.omd_email_requestText_en || '',
-                                    el: onlineManagement.omd_email_requestText_el || ''
-                                }
-                            };
-                            
-                            // Stocker les titres personnalisés (éviter la duplication)
-                            if (!window.customTitles) {
-                                window.customTitles = {
-                                    fr: onlineManagement.odm_title_page_fr || '',
-                                    en: onlineManagement.odm_title_page_en || '',
-                                    el: onlineManagement.odm_title_page_el || ''
-                                };
-                            }
-                            
                             setupSelectionSystem();
                         } else {
                             const selectionSystem = document.getElementById('selectionSystem');
@@ -2162,6 +2140,8 @@
                 }
             } catch (error) {
                 console.error('❌ Erreur détaillée lors de la vérification de visibilité:', error);
+                window.selectionConfig = null;
+                document.getElementById('selectionSystem').style.display = 'none';
                 console.log('🔍 Type d\'erreur:', error.name);
                 console.log('📝 Message d\'erreur:', error.message);
                 console.log('🌐 URL testée:', `${API_BASE_URL}/items/online_data_management`);
@@ -2188,7 +2168,7 @@
                     `;
                 }
                 
-                return true; // En cas d'erreur, afficher la page par défaut
+                return false;
             }
             return true;
         }
