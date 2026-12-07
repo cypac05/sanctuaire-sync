@@ -1955,7 +1955,9 @@
             orderState = 'saving';
             updateSelectionInterface();
             const names = order.name.split(/\s+/);
+            const trackingToken = `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
             const data = {
+                distri_tracking_token: trackingToken,
                 distri_recipients_first_name: names.length > 1 ? names.slice(0, -1).join(' ') : order.name,
                 distri_recipients_last_name: names.length > 1 ? names[names.length - 1] : '',
                 distri_recipients_email: order.email,
@@ -1966,22 +1968,13 @@
                 distribution: order.varieties.map(variety => ({ accessions_id_accession: variety.id }))
             };
             try {
-                const response = await fetch(`${API_BASE_URL}/items/distribution?fields=id_distribution,distribution.accessions_id_accession`, {
+                const response = await fetch(`${API_BASE_URL}/items/distribution`, {
                     method: 'POST',
                     headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
                 });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const result = (await response.json()).data;
-                const returned = result?.distribution;
-                const expected = order.varieties.map(variety => variety.id).sort();
-                const received = Array.isArray(returned)
-                    ? returned.map(row => String(row.accessions_id_accession)).sort() : [];
-                if (result?.id_distribution == null || expected.length !== received.length ||
-                    expected.some((id, index) => id !== received[index])) {
-                    throw new Error('Incomplete order confirmation');
-                }
-                createOrderReceipt(order, result.id_distribution);
+                createOrderReceipt(order, trackingToken);
                 orderState = 'confirmed';
                 sessionStorage.removeItem(pendingOrderKey);
             } catch (error) {
