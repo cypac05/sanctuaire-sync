@@ -900,6 +900,17 @@
                 font-size: 11px;
             }
         }
+        .order-result { display: none; max-width: 820px; margin: 10px auto; padding: 15px; background: white; border-radius: 5px; }
+        .order-result button { margin: 8px 8px 0 0; }
+        #orderReceipt { display: none; }
+        @media print {
+            html, body { height: auto; overflow: visible; background: white; }
+            body > * { display: none !important; }
+            #orderReceipt { display: block !important; font: 12pt sans-serif; color: black; }
+            #orderReceipt h1 { font-size: 20pt; margin-bottom: 15px; }
+            #orderReceipt p, #orderReceipt li { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+            #orderReceipt ul, #orderReceipt ol { padding-left: 2em; }
+        }
     </style>
 </head>
 
@@ -927,7 +938,7 @@
                 </div>
                 
                 <!-- Instructions de commande -->
-                <div class="ordering-instructions" id="orderingInstructions">
+                <div class="ordering-instructions" id="orderingInstructions" style="display: none;">
                     <!-- Instructions chargées dynamiquement depuis online_data_management.ordering_instructions -->
                 </div>
             </div>
@@ -937,6 +948,11 @@
         <div class="message-area">
             <div id="message"></div>
         </div>
+        <div class="order-result" id="orderResult" role="status" aria-live="polite">
+            <p id="orderResultText"></p>
+            <button type="button" class="send-button" id="printReceiptButton" onclick="window.print()"></button>
+            <button type="button" class="send-button" id="newOrderButton" onclick="startNewOrder()"></button>
+        </div>
         
         <!-- === SYSTÈME DE SÉLECTION === -->
         <div class="selection-system" id="selectionSystem">
@@ -945,11 +961,15 @@
             </div>
             
             <div class="contact-form">
-                <!-- Première ligne : Nom, Email, Téléphone, Nom du payeur -->
+                <!-- Première ligne : Prénom, nom et coordonnées -->
                 <div class="form-row form-row-fields">
                     <div class="field-container">
-                        <label for="userName">Nom <span class="required-asterisk">*</span></label>
-                        <input type="text" id="userName" required>
+                        <label for="userName">Prénom <span class="required-asterisk">*</span></label>
+                        <input type="text" id="userName" autocomplete="given-name" required>
+                    </div>
+                    <div class="field-container">
+                        <label for="userLastName">Nom <span class="required-asterisk">*</span></label>
+                        <input type="text" id="userLastName" autocomplete="family-name" required>
                     </div>
                     <div class="field-container">
                         <label for="userEmail">Email <span class="required-asterisk">*</span></label>
@@ -981,7 +1001,7 @@
                                 <span class="required-asterisk">*</span>
                             </label>
                         </div>
-                        <textarea id="userMessage" placeholder="Votre adresse complète..." required></textarea>
+                        <textarea id="userMessage" aria-label="Adresse d'expédition" placeholder="Votre adresse complète..." required></textarea>
                     </div>
                     <div class="button-container">
                         <button class="send-button" id="sendEmailButton" onclick="handleSendOrder()" disabled>
@@ -1015,6 +1035,221 @@
         </div>
     </div>
 
+    <section id="orderReceipt" aria-label="Order receipt"></section>
+    <script>
+/*
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+*/
+/*! @license DOMPurify 3.5.1 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.1/LICENSE */
+(function(e,t){typeof exports==`object`&&typeof module<`u`?module.exports=t():typeof define==`function`&&define.amd?define([],t):(e=typeof globalThis<`u`?globalThis:e||self,e.DOMPurify=t())})(this,function(){"use strict";function e(e,t){this.v=e,this.k=t}function t(e,t){(t==null||t>e.length)&&(t=e.length);for(var n=0,r=Array(t);n<t;n++)r[n]=e[n];return r}function n(e,t){var n=e==null?null:typeof Symbol<`u`&&e[Symbol.iterator]||e[`@@iterator`];if(Array.isArray(e)&&(n==null||n===(typeof Symbol<`u`&&[][Symbol.iterator])||n===[][`@@iterator`]))return e;if(n!=null){var r,i,a,o,s=[],c=!0,l=!1;try{if(a=(n=n.call(e)).next,t===0){if(Object(n)!==n)return;c=!1}else for(;!(c=(r=a.call(n)).done)&&(s.push(r.value),s.length!==t);c=!0);}catch(e){l=!0,i=e}finally{try{if(!c&&n.return!=null&&(o=n.return(),Object(o)!==o))return}finally{if(l)throw i}}return s}}function r(){throw TypeError(`Invalid attempt to destructure non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
+function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`string`)return t(e,n);var r={}.toString.call(e).slice(8,-1);return r===`Object`&&e.constructor&&(r=e.constructor.name),r===`Map`||r===`Set`?Array.from(e):r===`Arguments`||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(r)?t(e,n):void 0}}function o(t){var n,r;function i(n,r){try{var o=t[n](r),s=o.value,c=s instanceof e;Promise.resolve(c?s.v:s).then(function(e){if(c){var r=n===`return`&&s.k?n:`next`;if(!s.k||e.done)return i(r,e);e=t[r](e).value}a(!!o.done,e)},function(e){i(`throw`,e)})}catch(e){a(2,e)}}function a(e,t){e===2?n.reject(t):n.resolve({value:t,done:e}),(n=n.next)?i(n.key,n.arg):r=null}this._invoke=function(e,t){return new Promise(function(a,o){var s={key:e,arg:t,resolve:a,reject:o,next:null};r?r=r.next=s:(n=r=s,i(e,t))})},typeof t.return!=`function`&&(this.return=void 0)}o.prototype[typeof Symbol==`function`&&Symbol.asyncIterator||`@@asyncIterator`]=function(){return this},o.prototype.next=function(e){return this._invoke(`next`,e)},o.prototype.throw=function(e){return this._invoke(`throw`,e)},o.prototype.return=function(e){return this._invoke(`return`,e)};let s=Object.entries,c=Object.keys,l=Object.setPrototypeOf,u=Object.isFrozen,d=Object.getPrototypeOf,f=Object.getOwnPropertyDescriptor,p=Object.freeze,m=Object.seal,h=Object.create,g=typeof Reflect<`u`&&Reflect,_=g.apply,ee=g.construct;p||(p=function(e){return e}),m||(m=function(e){return e}),_||(_=function(e,t){var n=[...arguments].slice(2);return e.apply(t,n)}),ee||(ee=function(e){return new e(...[...arguments].slice(1))});let v=D(Array.prototype.forEach),te=D(Array.prototype.lastIndexOf),ne=D(Array.prototype.pop),re=D(Array.prototype.push),ie=D(Array.prototype.slice),ae=D(Array.prototype.splice),y=Array.isArray,oe=O(Set),se=D(Set.prototype.add),ce=D(Set.prototype.has),le=D(Set.prototype.delete),ue=O(Map),de=D(Map.prototype.get),fe=D(Map.prototype.set),b=D(String.prototype.toLowerCase),pe=D(String.prototype.toString),me=D(String.prototype.match),he=D(String.prototype.replace),ge=D(String.prototype.indexOf),_e=D(String.prototype.trim),ve=D(Number.prototype.toString),ye=D(Boolean.prototype.toString),x=typeof BigInt>`u`?null:D(BigInt.prototype.toString),S=typeof Symbol>`u`?null:D(Symbol.prototype.toString),C=D(Object.prototype.hasOwnProperty),w=D(Object.prototype.toString),be=RegExp.prototype.test,T=function(e,t){return e instanceof RegExp&&(e.lastIndex=0),_(be,e,[t])},E=O(TypeError);function D(e){return function(t){var n=[...arguments].slice(1);return _(e,t,n)}}function O(e){return function(){return ee(e,[...arguments])}}function k(e,t){let n=arguments.length>2&&arguments[2]!==void 0?arguments[2]:b;if(l&&l(e,null),!y(t))return e;let r=t.length;for(;r--;){let i=t[r];if(typeof i==`string`){let e=n(i);e!==i&&(u(t)||(t[r]=e),i=e)}e[i]=!0}return e}function xe(e){for(let t=0;t<e.length;t++)C(e,t)||(e[t]=null);return e}function Se(e){let t=h(null);for(let r of s(e)){var n=i(r,2);let a=n[0],o=n[1];C(e,a)&&(t[a]=y(o)?xe(o):o&&typeof o==`object`&&o.constructor===Object?Se(o):o)}return t}function Ce(e){let t=h(null),n=c(e),r=n.length;for(;r--;)t[n[r]]=e[n[r]];return t}function we(e){switch(typeof e){case`string`:return e;case`number`:return ve(e);case`boolean`:return ye(e);case`bigint`:return x?x(e):`0`;case`symbol`:return S?S(e):`Symbol()`;case`undefined`:return w(e);case`function`:case`object`:{if(e===null)return w(e);let t=e,n=A(t,`toString`);if(typeof n==`function`){let e=n(t);return typeof e==`string`?e:w(e)}return w(e)}default:return w(e)}}function A(e,t){for(;e!==null;){let n=f(e,t);if(n){if(n.get)return D(n.get);if(typeof n.value==`function`)return D(n.value)}e=d(e)}function n(){return null}return n}function Te(e,t){for(;e!==null;){let n=f(e,t);if(n)return n.get?D(n.get):null;e=d(e)}return null}function Ee(e){if(!e)return!1;try{return T(e,``),!0}catch(e){return!1}}let De=p(/* @__PURE__ */ `a.abbr.acronym.address.area.article.aside.audio.b.bdi.bdo.big.blink.blockquote.body.br.button.canvas.caption.center.cite.code.col.colgroup.content.data.datalist.dd.decorator.del.details.dfn.dialog.dir.div.dl.dt.element.em.fieldset.figcaption.figure.font.footer.form.h1.h2.h3.h4.h5.h6.head.header.hgroup.hr.html.i.img.input.ins.kbd.label.legend.li.main.map.mark.marquee.menu.menuitem.meter.nav.nobr.ol.optgroup.option.output.p.picture.pre.progress.q.rp.rt.ruby.s.samp.search.section.select.shadow.slot.small.source.spacer.span.strike.strong.style.sub.summary.sup.table.tbody.td.template.textarea.tfoot.th.thead.time.tr.track.tt.u.ul.var.video.wbr`.split(`.`)),Oe=p(/* @__PURE__ */ `svg.a.altglyph.altglyphdef.altglyphitem.animatecolor.animatemotion.animatetransform.circle.clippath.defs.desc.ellipse.filter.font.g.glyph.glyphref.hkern.image.line.lineargradient.marker.mask.metadata.mpath.path.pattern.polygon.polyline.radialgradient.rect.stop.style.switch.symbol.text.textpath.title.tref.tspan.view.vkern`.split(`.`)),ke=p([`feBlend`,`feColorMatrix`,`feComponentTransfer`,`feComposite`,`feConvolveMatrix`,`feDiffuseLighting`,`feDisplacementMap`,`feDistantLight`,`feDropShadow`,`feFlood`,`feFuncA`,`feFuncB`,`feFuncG`,`feFuncR`,`feGaussianBlur`,`feImage`,`feMerge`,`feMergeNode`,`feMorphology`,`feOffset`,`fePointLight`,`feSpecularLighting`,`feSpotLight`,`feTile`,`feTurbulence`]),Ae=p([`animate`,`color-profile`,`cursor`,`discard`,`font-face`,`font-face-format`,`font-face-name`,`font-face-src`,`font-face-uri`,`foreignobject`,`hatch`,`hatchpath`,`mesh`,`meshgradient`,`meshpatch`,`meshrow`,`missing-glyph`,`script`,`set`,`solidcolor`,`unknown`,`use`]),je=p(/* @__PURE__ */ `math.menclose.merror.mfenced.mfrac.mglyph.mi.mlabeledtr.mmultiscripts.mn.mo.mover.mpadded.mphantom.mroot.mrow.ms.mspace.msqrt.mstyle.msub.msup.msubsup.mtable.mtd.mtext.mtr.munder.munderover.mprescripts`.split(`.`)),Me=p([`maction`,`maligngroup`,`malignmark`,`mlongdiv`,`mscarries`,`mscarry`,`msgroup`,`mstack`,`msline`,`msrow`,`semantics`,`annotation`,`annotation-xml`,`mprescripts`,`none`]),Ne=p([`#text`]),Pe=p(/* @__PURE__ */ `accept.action.align.alt.autocapitalize.autocomplete.autopictureinpicture.autoplay.background.bgcolor.border.capture.cellpadding.cellspacing.checked.cite.class.clear.color.cols.colspan.command.commandfor.controls.controlslist.coords.crossorigin.datetime.decoding.default.dir.disabled.disablepictureinpicture.disableremoteplayback.download.draggable.enctype.enterkeyhint.exportparts.face.for.headers.height.hidden.high.href.hreflang.id.inert.inputmode.integrity.ismap.kind.label.lang.list.loading.loop.low.max.maxlength.media.method.min.minlength.multiple.muted.name.nonce.noshade.novalidate.nowrap.open.optimum.part.pattern.placeholder.playsinline.popover.popovertarget.popovertargetaction.poster.preload.pubdate.radiogroup.readonly.rel.required.rev.reversed.role.rows.rowspan.spellcheck.scope.selected.shape.size.sizes.slot.span.srclang.start.src.srcset.step.style.summary.tabindex.title.translate.type.usemap.valign.value.width.wrap.xmlns`.split(`.`)),Fe=p(/* @__PURE__ */ `accent-height.accumulate.additive.alignment-baseline.amplitude.ascent.attributename.attributetype.azimuth.basefrequency.baseline-shift.begin.bias.by.class.clip.clippathunits.clip-path.clip-rule.color.color-interpolation.color-interpolation-filters.color-profile.color-rendering.cx.cy.d.dx.dy.diffuseconstant.direction.display.divisor.dominant-baseline.dur.edgemode.elevation.end.exponent.fill.fill-opacity.fill-rule.filter.filterunits.flood-color.flood-opacity.font-family.font-size.font-size-adjust.font-stretch.font-style.font-variant.font-weight.fx.fy.g1.g2.glyph-name.glyphref.gradientunits.gradienttransform.height.href.id.image-rendering.in.in2.intercept.k.k1.k2.k3.k4.kerning.keypoints.keysplines.keytimes.lang.lengthadjust.letter-spacing.kernelmatrix.kernelunitlength.lighting-color.local.marker-end.marker-mid.marker-start.markerheight.markerunits.markerwidth.maskcontentunits.maskunits.max.mask.mask-type.media.method.mode.min.name.numoctaves.offset.operator.opacity.order.orient.orientation.origin.overflow.paint-order.path.pathlength.patterncontentunits.patterntransform.patternunits.pointer-events.points.preservealpha.preserveaspectratio.primitiveunits.r.rx.ry.radius.refx.refy.repeatcount.repeatdur.restart.result.rotate.scale.seed.shape-rendering.slope.specularconstant.specularexponent.spreadmethod.startoffset.stddeviation.stitchtiles.stop-color.stop-opacity.stroke-dasharray.stroke-dashoffset.stroke-linecap.stroke-linejoin.stroke-miterlimit.stroke-opacity.stroke.stroke-width.style.surfacescale.systemlanguage.tabindex.tablevalues.targetx.targety.transform.transform-origin.text-anchor.text-decoration.text-orientation.text-rendering.textlength.type.u1.u2.unicode.values.vector-effect.viewbox.visibility.version.vert-adv-y.vert-origin-x.vert-origin-y.width.word-spacing.wrap.writing-mode.xchannelselector.ychannelselector.x.x1.x2.xmlns.y.y1.y2.z.zoomandpan`.split(`.`)),Ie=p(/* @__PURE__ */ `accent.accentunder.align.bevelled.close.columnalign.columnlines.columnspacing.columnspan.denomalign.depth.dir.display.displaystyle.encoding.fence.frame.height.href.id.largeop.length.linethickness.lquote.lspace.mathbackground.mathcolor.mathsize.mathvariant.maxsize.minsize.movablelimits.notation.numalign.open.rowalign.rowlines.rowspacing.rowspan.rspace.rquote.scriptlevel.scriptminsize.scriptsizemultiplier.selection.separator.separators.stretchy.subscriptshift.supscriptshift.symmetric.voffset.width.xmlns`.split(`.`)),Le=p([`xlink:href`,`xml:id`,`xlink:title`,`xml:space`,`xmlns:xlink`]),Re=m(/{{[\w\W]*|^[\w\W]*}}/g),ze=m(/<%[\w\W]*|^[\w\W]*%>/g),Be=m(/\${[\w\W]*/g),Ve=m(/{{|}}|\${|<%|%>/),He=m(/[^\t\n\f\r ]/),Ue=m(/\u0000/g),We=m(/^data-[\-\w.\u00B7-\uFFFF]+$/),Ge=m(/^aria-[\-\w]+$/),Ke=m(/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i),qe=m(/^(?:\w+script|data):/i),Je=m(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g),Ye=m(/^html$/i),Xe=m(/^[a-z][.\w]*(-[.\w]+)+$/i),Ze=m(/<[/\w!]/g),Qe=m(/<[/\w]/g),$e=m(/<[/\w]|^-?>|--!?>|<!-$/g),et=m(/<\/no(script|embed|frames)/i),tt=m(/\/>/i),nt=m(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i),rt=m(/^[\r\n\t ]+/),j={element:1,text:3,processingInstruction:7,comment:8,document:9,documentFragment:11},it=p(k({},[`style`,`script`,`xmp`,`iframe`,`noembed`,`noframes`,`plaintext`,`noscript`])),at=p(k({},[`textarea`,`title`])),ot=p(k({},[`area`,`base`,`basefont`,`bgsound`,`br`,`col`,`embed`,`frame`,`hr`,`img`,`input`,`keygen`,`link`,`meta`,`param`,`source`,`track`,`wbr`])),st=function(){return typeof window>`u`?null:window},ct=function(e,t){if(typeof e!=`object`||typeof e.createPolicy!=`function`)return null;let n=null,r=`data-tt-policy-suffix`;t&&t.hasAttribute(r)&&(n=t.getAttribute(r));let i=`dompurify`+(n?`#`+n:``);try{return e.createPolicy(i,{createHTML(e){return e},createScriptURL(e){return e}})}catch(e){return console.warn(`TrustedTypes policy `+i+` could not be created.`),null}},lt=function(){return{afterSanitizeAttributes:[],afterSanitizeElements:[],afterSanitizeShadowDOM:[],beforeSanitizeAttributes:[],beforeSanitizeElements:[],beforeSanitizeShadowDOM:[],uponSanitizeAttribute:[],uponSanitizeElement:[],uponSanitizeShadowNode:[]}},M=function(e,t,n,r){return C(e,t)&&y(e[t])?k(r.base?Ce(r.base):{},e[t],r.transform):n},ut=function(e,t,n){let r=C(e,t)?e[t]:void 0;return r&&typeof r==`object`?Se(r):n};function dt(){let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:st(),t=e=>dt(e);if(t.version=`3.5.1`,t.removed=[],!e||!e.document||e.document.nodeType!==j.document||!e.Element)return t.isSupported=!1,t;let n=e.document,r=n,i=r.currentScript,a=e.HTMLTemplateElement,o=e.Node,c=e.Element,l=e.NodeFilter,u=e.DOMParser,d=e.MutationObserver,f=e.trustedTypes,g=c.prototype,_=A(g,`remove`),ee=A(g,`removeChild`),ve=A(g,`removeAttributeNode`),ye=A(g,`nextSibling`),x=A(g,`childNodes`),S=A(g,`parentNode`),w=A(g,`shadowRoot`),be=A(g,`attributes`),D=o&&o.prototype?A(o.prototype,`nodeType`):null,O=o&&o.prototype?A(o.prototype,`nodeName`):null,xe=o&&o.prototype?A(o.prototype,`ownerDocument`):null,N=function(e){return D?D(e):e.nodeType},P=function(e){return O?O(e):e.nodeName},ft=Te(g,`namespaceURI`),pt=function(e){return ft?ft(e):e.namespaceURI},mt=function(e){return N(e)===j.element?be(e):null};if(typeof a==`function`){let e=n.createElement(`template`);e.content&&e.content.ownerDocument&&(n=e.content.ownerDocument)}let F,I=``,ht,gt=!1,_t=0,vt=function(){if(_t>0)throw E(`A configured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY; see the "DOMPurify and Trusted Types" section of the README.`)},yt=function(e){vt(),_t++;try{return F.createHTML(e)}finally{_t--}},bt=function(e){return F&&Zt?yt(e):e},xt=function(e){vt(),_t++;try{return F.createScriptURL(e)}finally{_t--}},St=function(){return gt||(ht=ct(f,i),gt=!0),ht},Ct=n,wt=Ct.implementation,Tt=Ct.createNodeIterator,Et=Ct.createDocumentFragment,Dt=Ct.getElementsByTagName,Ot=r.importNode,L=lt();t.isSupported=typeof s==`function`&&typeof S==`function`&&wt&&wt.createHTMLDocument!==void 0;let kt=Re,At=ze,jt=Be,Mt=We,Nt=Ge,Pt=qe,Ft=Je,It=Xe,Lt=Ke,R=null,Rt=k({},[...De,...Oe,...ke,...je,...Ne]),z=null,zt=k({},[...Pe,...Fe,...Ie,...Le]),B=null,Bt=null,Vt=null,V=Object.seal(h(null,{tagCheck:{writable:!0,configurable:!1,enumerable:!0,value:null},attributeCheck:{writable:!0,configurable:!1,enumerable:!0,value:null}})),Ht=!0,Ut=!0,Wt=!1,Gt=!0,H=!1,U=!0,W=!1,Kt=!1,qt=null,Jt=null,Yt=!1,G=!1,Xt=!1,Zt=!1,Qt=!0,$t=!1,en=`user-content-`,tn=!0,nn=!1,K=null,q=null,J=!1,Y=null,rn=k({},/* @__PURE__ */ `annotation-xml.audio.colgroup.desc.foreignobject.head.iframe.math.mi.mn.mo.ms.mtext.noembed.noframes.noscript.plaintext.script.selectedcontent.style.svg.template.thead.title.video.xmp`.split(`.`)),an=null,on=k({},[`audio`,`video`,`img`,`source`,`image`,`track`]),sn=null,cn=k({},[`alt`,`class`,`for`,`id`,`label`,`name`,`pattern`,`placeholder`,`role`,`summary`,`title`,`value`,`style`,`xmlns`]),ln=`http://www.w3.org/1998/Math/MathML`,un=`http://www.w3.org/2000/svg`,X=`http://www.w3.org/1999/xhtml`,dn=X,fn=!1,pn=null,mn=k({},[ln,un,X],pe),hn=p(k({},[`mi`,`mo`,`mn`,`ms`,`mtext`])),gn=null,_n=p(k({},[`annotation-xml`])),vn=null,yn=p(h(null)),bn=k({},[`title`,`style`,`font`,`a`,`script`]),xn=null,Sn=[`application/xhtml+xml`,`text/html`],Z=null,Cn=null,wn=null,Tn=n.createElement(`form`),En=function(e){return e instanceof RegExp||e instanceof Function},Dn=function(){let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:{};e&&typeof e==`object`||(e={}),e=Se(e),xn=Sn.indexOf(e.PARSER_MEDIA_TYPE)===-1?`text/html`:e.PARSER_MEDIA_TYPE,Z=xn===`application/xhtml+xml`?pe:b,R=M(e,`ALLOWED_TAGS`,Rt,{transform:Z}),z=M(e,`ALLOWED_ATTR`,zt,{transform:Z}),pn=M(e,`ALLOWED_NAMESPACES`,mn,{transform:pe}),sn=M(e,`ADD_URI_SAFE_ATTR`,cn,{transform:Z,base:cn}),an=M(e,`ADD_DATA_URI_TAGS`,on,{transform:Z,base:on}),Y=M(e,`FORBID_CONTENTS`,rn,{transform:Z}),Bt=M(e,`FORBID_TAGS`,h(null),{transform:Z}),Vt=M(e,`FORBID_ATTR`,h(null),{transform:Z}),J=C(e,`USE_PROFILES`)?e.USE_PROFILES&&typeof e.USE_PROFILES==`object`?Se(e.USE_PROFILES):e.USE_PROFILES:!1,Ht=e.ALLOW_ARIA_ATTR!==!1,Ut=e.ALLOW_DATA_ATTR!==!1,Wt=e.ALLOW_UNKNOWN_PROTOCOLS||!1,Gt=e.ALLOW_SELF_CLOSE_IN_ATTR!==!1,H=e.SAFE_FOR_TEMPLATES||!1,U=e.SAFE_FOR_XML!==!1,W=e.WHOLE_DOCUMENT||!1,G=e.RETURN_DOM||!1,Xt=e.RETURN_DOM_FRAGMENT||!1,Zt=e.RETURN_TRUSTED_TYPE||!1,Yt=e.FORCE_BODY||!1,Qt=e.SANITIZE_DOM!==!1,$t=e.SANITIZE_NAMED_PROPS||!1,tn=e.KEEP_CONTENT!==!1,nn=e.IN_PLACE||!1,Lt=Ee(e.ALLOWED_URI_REGEXP)?e.ALLOWED_URI_REGEXP:Ke,dn=typeof e.NAMESPACE==`string`?e.NAMESPACE:X,gn=ut(e,`MATHML_TEXT_INTEGRATION_POINTS`,hn),vn=ut(e,`HTML_INTEGRATION_POINTS`,_n);let t=ut(e,`CUSTOM_ELEMENT_HANDLING`,yn);if(B=h(null),C(t,`tagNameCheck`)&&En(t.tagNameCheck)&&(B.tagNameCheck=t.tagNameCheck),C(t,`attributeNameCheck`)&&En(t.attributeNameCheck)&&(B.attributeNameCheck=t.attributeNameCheck),C(t,`allowCustomizedBuiltInElements`)&&typeof t.allowCustomizedBuiltInElements==`boolean`&&(B.allowCustomizedBuiltInElements=t.allowCustomizedBuiltInElements),m(B),H&&(Ut=!1),Xt&&(G=!0),J&&((C(e,`ALLOWED_TAGS`)||C(e,`ALLOWED_ATTR`))&&typeof console<`u`&&typeof console.warn==`function`&&console.warn(`DOMPurify: USE_PROFILES overrides ALLOWED_TAGS and ALLOWED_ATTR. Do not use these options together.`),R=k({},Ne),z=h(null),J.html===!0&&(k(R,De),k(z,Pe)),J.svg===!0&&(k(R,Oe),k(z,Fe),k(z,Le)),J.svgFilters===!0&&(k(R,ke),k(z,Fe),k(z,Le)),J.mathMl===!0&&(k(R,je),k(z,Ie),k(z,Le))),V.tagCheck=null,V.attributeCheck=null,C(e,`ADD_TAGS`)&&(typeof e.ADD_TAGS==`function`?V.tagCheck=e.ADD_TAGS:y(e.ADD_TAGS)&&(R===Rt&&(R=Ce(R)),k(R,e.ADD_TAGS,Z))),C(e,`ADD_ATTR`)&&(typeof e.ADD_ATTR==`function`?V.attributeCheck=e.ADD_ATTR:y(e.ADD_ATTR)&&(z===zt&&(z=Ce(z)),k(z,e.ADD_ATTR,Z))),C(e,`ADD_FORBID_CONTENTS`)&&y(e.ADD_FORBID_CONTENTS)&&(Y===rn&&(Y=Ce(Y)),k(Y,e.ADD_FORBID_CONTENTS,Z)),tn&&(R[`#text`]=!0),W&&k(R,[`html`,`head`,`body`]),R.table&&(R.tbody=!0,delete Bt.tbody),e.TRUSTED_TYPES_POLICY){if(typeof e.TRUSTED_TYPES_POLICY.createHTML!=`function`)throw E(`TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.`);if(typeof e.TRUSTED_TYPES_POLICY.createScriptURL!=`function`)throw E(`TRUSTED_TYPES_POLICY configuration option must provide a "createScriptURL" hook.`);let t=F;F=e.TRUSTED_TYPES_POLICY;try{I=yt(``)}catch(e){throw F=t,e}}else e.TRUSTED_TYPES_POLICY===null?(F=void 0,I=``):(F===void 0&&(F=St()),F&&typeof I==`string`&&(I=yt(``)));Cn=p(e)},On=k({},[...Oe,...ke,...Ae]),kn=k({},[...je,...Me]),An=function(e,t,n){return t===X?e===`svg`:t===ln?e===`svg`&&(n===`annotation-xml`||gn[n]):!!On[e]},jn=function(e,t,n){return t===X?e===`math`:t===un?e===`math`&&vn[n]:!!kn[e]},Mn=function(e,t,n){return t===un&&!vn[n]||t===ln&&!gn[n]?!1:!kn[e]&&(bn[e]||!On[e])},Nn=function(e){let t=pt(e),n=b(P(e)),r=S(e),i=dn,a=`template`;return r&&N(r)===j.element&&(i=pt(r),a=b(P(r))),pn[t]?t===un?An(n,i,a):t===ln?jn(n,i,a):t===X?Mn(n,i,a):xn===`application/xhtml+xml`:!1},Q=function(e){re(t.removed,{element:e}),Yn(e);try{S(e).removeChild(e)}catch(t){if(_(e),!S(e))throw E(`a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place`)}},Pn=function(e,t,n){try{ve(e,t)}catch(t){try{e.removeAttribute(n)}catch(e){}}},Fn=function(e){zn(e);let t=x(e);t&&v(ie(t),t=>{try{ee(e,t)}catch(e){}}),N(e)===j.element&&Ln(e,!1)},In=function(e,n,r){if(!r)try{r=n.getAttributeNode(e)}catch(e){r=null}if(re(t.removed,{attribute:r||null,from:n}),r)Pn(n,r,e);else try{n.removeAttribute(e)}catch(e){}if(e===`is`){if(G||Xt)try{Q(n)}catch(e){}else try{n.setAttribute(e,``)}catch(e){}}},Ln=function(e,t){let n=be(e);if(n)for(let r=n.length-1;r>=0;--r){let i=n[r],a=i&&i.name;typeof a==`string`&&!(t&&z[Z(a)])&&Pn(e,i,a)}},Rn=function(e,t){let n=arguments.length>2&&arguments[2]!==void 0&&arguments[2],r=[e];for(;r.length>0;){let e=r.pop();if(t(e)===!1)continue;if(n&&N(e)===j.element){let t=w(e);sr(t)&&r.push(t)}let i=x(e);if(i)for(let e=i.length-1;e>=0;--e)r.push(i[e])}},zn=function(e){Rn(e,e=>{N(e)===j.element&&Ln(e,!0)})},Bn=function(e){let t=[];return Rn(e,e=>{t.push(e)},!0),t},Vn=function(e){let t=null;return d&&v(e,e=>{N(e)===j.element&&Z(P(e))===`selectedcontent`&&(t=t||new d(()=>void 0),t.observe(e,{childList:!0}))}),t},Hn=function(e){v(e.takeRecords(),e=>{v(e.addedNodes,zn),v(e.removedNodes,zn)}),e.disconnect()},Un=function(e,t){let n=oe();v(Bn(e),e=>{N(e)===j.element&&se(n,e)}),v(t,e=>{N(e)===j.element&&!ce(n,e)&&Ln(e,!0)})},Wn=function(e,n){let r=!1;return v(t.removed,t=>{t.element&&(r=r||t.element===e,zn(t.element))}),Un(e,n),r},Gn=function(e,t){Fn(e),Wn(e,t)},Kn=function(e,t){let n=K,r=null,i=()=>(r||(r=oe(),v(t,e=>{se(r,e)})),r);for(let t=0;;t++){let r=Bn(e),a=[e],o=!1;if(v(r,e=>{N(e)===j.documentFragment?re(a,e):!o&&!ce(n,e)&&(o=ce(i(),e))}),!o)return;if(t>=8)throw E(`the tree kept changing during in-place sanitization; refusing to return it`);v(a,(t,n)=>{qn(t,n>0,e,i())})}},qn=function(e,t,n,r){let i=$n(e),a;for(;a=i.nextNode();)ce(r,a)&&!ce(K,a)&&(t&&$(L.uponSanitizeShadowNode,a,null),Cr(a,n))},Jn=function(e){if(!K)return;se(K,e);let t=de(q,e);if(t!==void 0){if(t>=8)throw E(`the tree kept changing during in-place sanitization; refusing to return it`);fe(q,e,t+1)}},Yn=function(e){K&&(le(K,e),de(q,e)===void 0&&fe(q,e,0))},Xn=function(e,t){return U?e===`patchsrc`||e===`for`&&t!==`label`&&t!==`output`:!1},Zn=function(e){U&&Rn(e,e=>{let t=N(e);if(t===j.processingInstruction||t===j.comment&&T(Qe,e.data)){try{_(e)}catch(e){}return!1}if(t===j.element){let t=e,n=Z(P(e));try{t.hasAttribute&&t.hasAttribute(`patchsrc`)&&t.removeAttribute(`patchsrc`),t.hasAttribute&&t.hasAttribute(`for`)&&Xn(`for`,n)&&t.removeAttribute(`for`)}catch(e){}}return!0})},Qn=function(e){let t=null,r=null;if(Yt)e=`<remove></remove>`+e;else{let t=me(e,rt);r=t&&t[0]}xn===`application/xhtml+xml`&&dn===X&&(e=`<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body>`+e+`</body></html>`);let i=F?yt(e):e;if(dn===X)try{t=new u().parseFromString(i,xn)}catch(e){}if(!t||!t.documentElement){t=wt.createDocument(dn,`template`,null);try{t.documentElement.innerHTML=fn?I:i}catch(e){}}let a=t.body||t.documentElement;return e&&r&&a.insertBefore(n.createTextNode(r),a.childNodes[0]||null),dn===X?Dt.call(t,W?`html`:`body`)[0]:W?t.documentElement:a},$n=function(e){let t=arguments.length>1&&arguments[1]!==void 0&&arguments[1],n=xe?xe(e):e.ownerDocument;return Tt.call(n||e,e,(t?0:l.SHOW_ELEMENT)|l.SHOW_COMMENT|l.SHOW_TEXT|l.SHOW_PROCESSING_INSTRUCTION|l.SHOW_CDATA_SECTION,null)},er=function(e){return e=he(e,kt,` `),e=he(e,At,` `),e=he(e,jt,` `),e},tr=function(e){var t;ir(e);let n=(t=e.querySelectorAll)==null?void 0:t.call(e,`template`);n&&v(n,e=>{sr(e.content)&&tr(e.content)})},nr=k({},[`caption`,`colgroup`,`col`,`thead`,`tbody`,`tfoot`,`tr`,`td`,`th`,`style`,`script`,`template`]),rr=function(e){var t;if(xn===`application/xhtml+xml`)return;let n=(t=e.querySelectorAll)==null?void 0:t.call(e,`table,tbody,thead,tfoot,tr,colgroup`);n&&n.length!==0&&v(n,t=>{v(ie(x(t)),n=>{let r=N(n);if(!(r===j.text?T(He,n.data):r===j.element&&!nr[b(P(n))]))return;let i=t;for(;i&&b(P(i))!==`table`;)i=i===e?null:S(i);let a=i&&i!==e?S(i):null;if(a)try{a.insertBefore(n,i)}catch(e){}})})},ir=function(e){rr(e),e.normalize();let t=$n(e,!0),n=null,r=t.nextNode();for(;r;){let e=r.data;if(T(Ue,e)&&(e=he(e,Ue,``),r.data=e),T(Ve,e)&&(e=er(e),r.data=e),e&&N(r)===j.text){if(n){let t=n.data,r=t[t.length-1]+e[0];T(Ve,r)&&(n.data=er(t+e[0]))}n=r}r=t.nextNode()}},ar=function(e){let t=O?O(e):null;return typeof t!=`string`||Z(t)!==`form`?!1:typeof e.nodeName!=`string`||typeof e.textContent!=`string`||typeof e.removeChild!=`function`||e.attributes!==be(e)||typeof e.removeAttribute!=`function`||typeof e.removeAttributeNode!=`function`||typeof e.getAttributeNode!=`function`||typeof e.setAttribute!=`function`||typeof e.namespaceURI!=`string`||typeof e.insertBefore!=`function`||typeof e.hasChildNodes!=`function`||e.nodeType!==D(e)||e.childNodes!==x(e)},or=function(e){if(!D||typeof e!=`object`||!e)return null;try{let t=D(e);return typeof t==`number`?t:null}catch(e){return null}},sr=function(e){return or(e)===j.documentFragment},cr=function(e){return or(e)!==null};function $(e,n,r){e.length!==0&&v(e,e=>{e.call(t,n,r,Cn)})}let lr=function(e,t){let n=!!ot[t],r=!!it[t];return!n&&!r&&!at[t]||pt(e)!==X?!1:n?e.hasChildNodes():cr(e.firstElementChild)?!0:r&&typeof e.textContent==`string`&&T(Ze,e.textContent)},ur=function(e,t,n,r){return!!(U&&n===j.element&&(t!==`body`||S(e)!==r)&&e.hasChildNodes()&&!cr(e.firstElementChild)&&T(Ze,e.textContent)&&T(Ze,e.innerHTML)||U&&n===j.element&&lr(e,t)||n===j.processingInstruction||U&&n===j.comment&&T($e,e.data))},dr=function(e,t){return e instanceof RegExp?T(e,t):e instanceof Function&&!!e(t,...[...arguments].slice(2))},fr=function(e,t,n){if(!Bt[t]&&vr(t)&&dr(B.tagNameCheck,t))return!1;if(tn&&!Y[t]&&!Y[b(t)]){let t=S(e),r=x(e);if(r&&t&&e!==n){let n=r.length;for(let i=n-1;i>=0;--i)t.insertBefore(r[i],ye(e))}}return Q(e),!0},pr=function(e,t,n,r){return e.length===0?t:t===n||t===r?Ce(t):t},mr=function(e,t){return e===t||S(e)!==null?!1:(nn&&zn(e),Yn(e),!0)},hr=function(e,n){if(Jn(e),$(L.beforeSanitizeElements,e,null),mr(e,n))return!0;if(ar(e))return Q(e),!0;let r=Z(P(e)),i=N(e);if(R=pr(L.uponSanitizeElement,R,Rt,qt),$(L.uponSanitizeElement,e,{tagName:r,allowedTags:R}),mr(e,n))return!0;if(ur(e,r,i,n))return Q(e),!0;if((Bt[r]||!(V.tagCheck instanceof Function&&V.tagCheck(r))&&!R[r])&&fr(e,r,n))return!0;if(i===j.element&&!Nn(e)||(r===`noscript`||r===`noembed`||r===`noframes`)&&T(et,e.innerHTML))return Q(e),!0;if(H&&i===j.text){let n=e.textContent,r=er(n);n!==r&&(re(t.removed,{element:e.cloneNode()}),e.textContent=r)}return $(L.afterSanitizeElements,e,null),mr(e,n)},gr=function(e,t,r){if(Vt[t]||Xn(t,e)||Qt&&(t===`id`||t===`name`)&&(r in n||r in Tn))return!1;let i=z[t]||V.attributeCheck instanceof Function&&V.attributeCheck(t,e);if(Ut&&T(Mt,t)||Ht&&T(Nt,t))return!0;if(!i)return vr(e)&&dr(B.tagNameCheck,e)&&dr(B.attributeNameCheck,t,e)||t===`is`&&B.allowCustomizedBuiltInElements&&dr(B.tagNameCheck,r);if(sn[t])return!0;let a=he(r,Ft,``);return T(Lt,a)||(t===`src`||t===`xlink:href`||t===`href`)&&e!==`script`&&ge(r,`data:`)===0&&an[e]||Wt&&!T(Pt,a)?!0:!r},_r=k({},[`annotation-xml`,`color-profile`,`font-face`,`font-face-format`,`font-face-name`,`font-face-src`,`font-face-uri`,`missing-glyph`]),vr=function(e){return!_r[b(e)]&&T(It,e)},yr=function(e,t,n,r){if(F&&typeof f==`object`&&typeof f.getAttributeType==`function`&&!n)switch(f.getAttributeType(e,t)){case`TrustedHTML`:return yt(r);case`TrustedScriptURL`:return xt(r)}return r},br=function(e,t,n,r){try{return n?e.setAttributeNS(n,t,r):e.setAttribute(t,r),!ar(e)||(Q(e),!1)}catch(n){return In(t,e),!1}},xr=function(e,t){return U&&T(nt,t)?!0:b(e)===`attributename`&&ge(t,`href`)!==-1},Sr=function(e,n){if($(L.beforeSanitizeAttributes,e,null),mr(e,n))return;let r=mt(e);if(!r||ar(e))return;z=pr(L.uponSanitizeAttribute,z,zt,Jt);let i={attrName:``,attrValue:``,keepAttr:!0,allowedAttributes:z,forceKeepAttr:void 0},a=r.length,o=Z(P(e));for(;a--;){let n=r[a];if(!n)continue;let s=n.name,c=n.namespaceURI,l=n.value,u=Z(s),d=l,f=s===`value`?d:_e(d),p=!1;i.attrName=u,i.attrValue=f,i.keepAttr=!0,i.forceKeepAttr=void 0,$(L.uponSanitizeAttribute,e,i),f=i.attrValue,$t&&(u===`id`||u===`name`)&&ge(f,en)!==0&&(In(s,e,n),f=en+f,p=!0),xr(s,f)?In(s,e,n):i.forceKeepAttr||(i.keepAttr?!Gt&&T(tt,f)?In(s,e,n):(H&&(f=er(f)),gr(o,u,f)?(f=yr(o,u,c,f),f!==d&&br(e,s,c,f)&&p&&ne(t.removed)):In(s,e,n)):In(s,e,n))}$(L.afterSanitizeAttributes,e,null),mr(e,n)},Cr=function(e,t){hr(e,t),Sr(e,t),sr(e.content)&&wr(e.content)},wr=function(e){let t=null,n=$n(e);for($(L.beforeSanitizeShadowDOM,e,null);t=n.nextNode();)if($(L.uponSanitizeShadowNode,t,null),Cr(t,e),N(t)===j.element){let e=w(t);sr(e)&&(Tr(e),wr(e))}H&&ir(e),$(L.afterSanitizeShadowDOM,e,null)},Tr=function(e){let t=[{node:e,shadow:null}];for(;t.length>0;){let e=t.pop();if(e.shadow){wr(e.shadow);continue}let n=e.node,r=N(n)===j.element,i=x(n);if(i)for(let e=i.length-1;e>=0;--e)t.push({node:i[e],shadow:null});if(r){let e=O?O(n):null;if(typeof e==`string`&&Z(e)===`template`){let e=n.content;sr(e)&&t.push({node:e,shadow:null})}}if(r){let e=w(n);sr(e)&&t.push({node:null,shadow:e},{node:e,shadow:null})}}},Er=function(e){let n=arguments.length>1&&arguments[1]!==void 0?arguments[1]:{},i=null,a=null,o=null,s=null;if(fn=!e,fn&&(e=`<!-->`),typeof e!=`string`&&!cr(e)&&(e=we(e),typeof e!=`string`))throw E(`dirty is not a string, aborting`);if(!t.isSupported)return e;Kt?(R=qt,z=Jt):Dn(n),wn=Cn,t.removed=[];let c=nn&&typeof e!=`string`&&cr(e),l=[],u=K,d=q;if(c){Zn(e),l=Bn(e);let t=P(e);if(typeof t==`string`){let n=Z(t);if(!R[n]||Bt[n])throw Gn(e,l),E(`root node is forbidden and cannot be sanitized in-place`)}if(ar(e))throw Gn(e,l),E(`root node is clobbered and cannot be sanitized in-place`);K=oe(),q=ue()}else if(cr(e)){i=Qn(`<!---->`);let t=i.ownerDocument;a=t.importNode(e,!0);let n=a.nodeType===j.element&&pt(a)===X;n&&t.body&&a.nodeName===`BODY`?(t.documentElement.replaceChild(a,t.body),i=a):n&&a.nodeName===`HTML`?(t.replaceChild(a,t.documentElement),i=a):i.appendChild(a),Tr(i)}else{if(!G&&!H&&!W&&e.indexOf(`<`)===-1)return bt(e);if(i=Qn(e),!i)return G?null:Zt?I:``}i&&Yt&&Q(i.firstChild);let f=c?e:i,p=null;try{c&&(p=Vn(l),Tr(e));let t=$n(f);for(;o=t.nextNode();)Cr(o,f);c&&Kn(e,l)}catch(t){throw c&&Gn(e,l),t}finally{p&&Hn(p),K=u,q=d}if(c){if(Wn(e,l))throw E(`a node selected for removal could not be safely returned; refusing to sanitize in place`);return H&&tr(e),e}if(G){if(H&&tr(i),Xt)for(s=Et.call(i.ownerDocument);i.firstChild;)s.appendChild(i.firstChild);else s=i;return(z.shadowroot||z.shadowrootmode)&&(s=Ot.call(r,s,!0)),s}H&&ir(i);let m=W?i.outerHTML:i.innerHTML;return W&&R[`!doctype`]&&i.ownerDocument&&i.ownerDocument.doctype&&i.ownerDocument.doctype.name&&T(Ye,i.ownerDocument.doctype.name)&&(m=`<!DOCTYPE `+i.ownerDocument.doctype.name+`>
+`+m),bt(m)};return t.sanitize=function(e){let n=arguments.length>1&&arguments[1]!==void 0?arguments[1]:{},r=wn,i=R,a=z,o=t.removed;wn=null;try{return Er(e,n)}finally{wn=r,r&&(Kt||Dn(r),R=i,z=a,t.removed=o)}},t.setConfig=function(){let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:{};Dn(e),Kt=!0,qt=R,Jt=z},t.clearConfig=function(){Cn=null,Kt=!1,qt=null,Jt=null,F=ht,I=``},t.isValidAttribute=function(e,t,n){Cn||Dn({});let r=Z(e),i=Z(t);return typeof n==`string`&&(xr(t,n)||!Gt&&T(tt,n))?!1:gr(r,i,n)},t.addHook=function(e,t){typeof t==`function`&&C(L,e)&&re(L[e],t)},t.removeHook=function(e,t){if(C(L,e)){if(t!==void 0){let n=te(L[e],t);return n===-1?void 0:ae(L[e],n,1)[0]}return ne(L[e])}},t.removeHooks=function(e){C(L,e)&&(L[e]=[])},t.removeAllHooks=function(){L=lt()},t}return dt()});
+//# sourceMappingURL=purify.min.js.map
+    </script>
     <script>
         // ====================================================================
         // CONFIGURATION DE L'APPLICATION
@@ -1035,6 +1270,9 @@
         
         /** Variétés sélectionnées par l'utilisateur pour la commande */
         let selectedVarieties = [];
+        let orderState = 'ready';
+        const pendingOrderKey = 'rodopis-order-pending';
+        let pdfTexts = {};
         
         /** Colonne courante pour le tri */
         let sortColumn = '';
@@ -1063,7 +1301,6 @@
         
         /** Mapping des champs de configuration Directus vers les clés internes */
         const DIRECTUS_COLUMN_MAPPING = {
-            'odm_Variety_code': 'code',
             'odd_cat_name': 'category', 
             'odm_spe_name': 'species',
             'odm_var_name': 'var_name',
@@ -1092,7 +1329,8 @@
                 selection: {
                     counter: 'variété(s) sélectionnée(s)',
                     maximum: 'maximum',
-                    yourName: 'Votre nom',
+                    yourName: 'Votre prénom',
+                    yourLastName: 'Votre nom',
                     yourEmail: 'Votre email',
                     yourPhone: 'Votre téléphone',
                     payerName: 'Nom du payeur',
@@ -1110,7 +1348,8 @@
                     greeting: 'Bonjour,',
                     requestText: 'Je souhaiterais recevoir des graines pour les variétés suivantes :',
                     contactInfo: '--- Mes coordonnées ---',
-                    nameLabel: 'Nom:',
+                    nameLabel: 'Prénom:',
+                    lastNameLabel: 'Nom:',
                     emailLabel: 'Email:',
                     phoneLabel: 'Téléphone:',
                     payerLabel: 'Nom du payeur:',
@@ -1140,7 +1379,8 @@
                 selection: {
                     counter: 'variety(ies) selected',
                     maximum: 'maximum',
-                    yourName: 'Your name',
+                    yourName: 'Your first name',
+                    yourLastName: 'Your last name',
                     yourEmail: 'Your email',
                     yourPhone: 'Your phone',
                     payerName: 'Payer name',
@@ -1158,7 +1398,8 @@
                     greeting: 'Hello,',
                     requestText: 'I would like to receive seeds for the following varieties:',
                     contactInfo: '--- My contact information ---',
-                    nameLabel: 'Name:',
+                    nameLabel: 'First name:',
+                    lastNameLabel: 'Last name:',
                     emailLabel: 'Email:',
                     phoneLabel: 'Phone:',
                     payerLabel: 'Payer name:',
@@ -1189,6 +1430,7 @@
                     counter: 'ποικιλία(ες) επιλεγμένη(ες)',
                     maximum: 'μέγιστο',
                     yourName: 'Το όνομά σας',
+                    yourLastName: 'Το επώνυμό σας',
                     yourEmail: 'Το email σας',
                     yourPhone: 'κινητό τηλέφωνο',
                     payerName: 'Όνομα καταθέτη',
@@ -1216,6 +1458,7 @@
                     requestText: 'Θα θέλατε να λάβω σπόρους για τις ακόλουθες ποικιλίες:',
                     contactInfo: '--- Τα στοιχεία επικοινωνίας μου ---',
                     nameLabel: 'Όνομα:',
+                    lastNameLabel: 'Επώνυμο:',
                     emailLabel: 'Email:',
                     phoneLabel: 'κινητό τηλέφωνο:',
                     payerLabel: 'Όνομα καταθέτη:',
@@ -1297,6 +1540,7 @@
             if (window.selectionConfig && window.selectionConfig.enabled) {
                 updateSelectionInterface();
             }
+            if (orderState !== 'ready') showOrderResult();
             
             // Recréer le tableau avec les nouvelles traductions
             if (accessions && accessions.length > 0) {
@@ -1361,6 +1605,7 @@
             );
             
             if (hasNewFields) {
+                selectedColumns.push('code');
                 // Parcourir le mapping et vérifier quels champs sont activés dans Directus
                 Object.keys(DIRECTUS_COLUMN_MAPPING).forEach(directusField => {
                     const internalKey = DIRECTUS_COLUMN_MAPPING[directusField];
@@ -1484,6 +1729,12 @@
          * @param {string} fieldKey - Clé du champ à formater
          * @returns {string} HTML formaté pour l'affichage
          */
+        function escapeHTML(value) {
+            const element = document.createElement('span');
+            element.textContent = String(value);
+            return element.innerHTML;
+        }
+
         function formatValue(accession, fieldKey) {
             if (!accession) {
                 return '<em style="color: #999;">--</em>';
@@ -1495,40 +1746,40 @@
                     if (!code || code.trim() === '' || code.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return code.trim();
+                    return escapeHTML(code.trim());
                     
                 case 'category':
                     const category = accession.varieties_selection?.cat_name;
                     if (!category || category.trim() === '' || category.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return category.trim();
+                    return escapeHTML(category.trim());
                     
                 case 'species':
                     const species = accession.varieties_selection?.spe_name;
                     if (!species || species.trim() === '' || species.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return species.trim();
+                    return escapeHTML(species.trim());
                     
                 case 'var_name':
                     const varName = accession.varieties_selection?.var_name;
                     if (!varName || varName.trim() === '' || varName.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return varName.trim();
+                    return escapeHTML(varName.trim());
                     
                 case 'description':
                     const description = accession.varieties_selection?.var_description;
                     if (!description || description.trim() === '' || description.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return description.trim();
+                    return escapeHTML(description.trim());
                     
                 case 'image':
                     const imageValue = accession.varieties_selection?.var_image_1;
                     if (imageValue) {
-                        const imageUrl = `${API_BASE_URL}/assets/${imageValue}?width=80&height=60&fit=cover`;
+                        const imageUrl = `${API_BASE_URL}/assets/${encodeURIComponent(imageValue)}?width=80&height=60&fit=cover`;
                         return `<img src="${imageUrl}" alt="Image variété" style="max-width: 80px; max-height: 60px; object-fit: cover;">`;
                     }
                     return '<em style="color: #999;">--</em>';
@@ -1544,14 +1795,14 @@
                     const cleanFirstname = firstname.trim().toLowerCase().includes('not defined') ? '' : firstname.trim();
                     
                     const fullName = `${cleanSurname} ${cleanFirstname}`.trim();
-                    return fullName || '<em style="color: #999;">--</em>';
+                    return fullName ? escapeHTML(fullName) : '<em style="color: #999;">--</em>';
                     
                 case 'farm':
                     const farm = accession.actors_selection?.act_farm_name;
                     if (!farm || farm.trim() === '' || farm.trim().toLowerCase().includes('not defined')) {
                         return '<em style="color: #999;">--</em>';
                     }
-                    return farm.trim();
+                    return escapeHTML(farm.trim());
                     
                 default:
                     const value = accession[fieldKey];
@@ -1561,7 +1812,7 @@
                     if (typeof value === 'boolean') {
                         return value ? 'Oui' : 'Non';
                     }
-                    return String(value);
+                    return escapeHTML(value);
             }
         }
         
@@ -1616,7 +1867,9 @@
                 // Case à cocher de sélection (si activée)
                 if (window.selectionConfig && window.selectionConfig.enabled) {
                     const varietyId = item.id_accession;
-                    tableHTML += `<td style="text-align: center;"><input type="checkbox" class="variety-checkbox" data-variety-id="${varietyId}" data-variety-index="${index}" onchange="handleVarietySelection(this)"></td>`;
+                    const checked = selectedVarieties.some(v => v.id === String(varietyId)) ? ' checked' : '';
+                    const disabled = orderState !== 'ready' ? ' disabled' : '';
+                    tableHTML += `<td style="text-align: center;"><input type="checkbox" class="variety-checkbox" data-variety-index="${index}" onchange="handleVarietySelection(this)"${checked}${disabled}></td>`;
                 }
                 
                 // Données de l'accession
@@ -1675,6 +1928,7 @@
             // Mise à jour des labels du formulaire de contact
             const labels = {
                 userName: t.selection.yourName,
+                userLastName: t.selection.yourLastName,
                 userEmail: t.selection.yourEmail,
                 userPhone: t.selection.yourPhone,
                 payerName: t.selection.payerName,
@@ -1704,6 +1958,7 @@
             const messageTextarea = document.getElementById('userMessage');
             if (messageTextarea) {
                 messageTextarea.placeholder = t.selection.messagePlaceholder;
+                messageTextarea.setAttribute('aria-label', t.email.messageLabel);
             }
             
             // Mise à jour des labels des boutons radio d'adresse
@@ -1723,9 +1978,11 @@
             // Mise à jour du bouton d'envoi
             const sendButton = document.getElementById('sendEmailButton');
             if (sendButton) {
-                sendButton.textContent = t.selection.sendButton;
-                sendButton.disabled = selectedVarieties.length === 0;
+                sendButton.textContent = ORDER_TEXT[currentLanguage].submit;
+                sendButton.disabled = selectedVarieties.length === 0 || orderState !== 'ready';
             }
+            document.querySelectorAll('.contact-form input, .contact-form textarea, .variety-checkbox')
+                .forEach(input => { input.disabled = orderState !== 'ready'; });
             
             // Mise à jour de la liste des variétés sélectionnées
             updateSelectedVarietiesList();
@@ -1737,9 +1994,9 @@
          * @param {HTMLInputElement} checkbox - Case à cocher cliquée
          */
         function handleVarietySelection(checkbox) {
-            const varietyId = parseInt(checkbox.dataset.varietyId);
             const varietyIndex = parseInt(checkbox.dataset.varietyIndex);
             const variety = accessions[varietyIndex];
+            const varietyId = String(variety.id_accession);
             
             if (checkbox.checked) {
                 // Vérification de la limite de sélection
@@ -1785,341 +2042,211 @@
                 const title = listContainer.querySelector('h4');
                 if (title) title.textContent = t.selection.selectedVarieties;
                 
-                // Génération de la liste HTML
-                listUL.innerHTML = selectedVarieties.map(variety => 
-                    `<li><strong>${variety.code}</strong> - ${variety.name} (${variety.category} - ${variety.species})</li>`
-                ).join('');
+                listUL.replaceChildren();
+                selectedVarieties.forEach(variety => {
+                    const item = document.createElement('li');
+                    const code = document.createElement('strong');
+                    code.textContent = variety.code;
+                    item.append(code, document.createTextNode(` - ${variety.name} (${variety.category} - ${variety.species})`));
+                    listUL.appendChild(item);
+                });
             } else {
                 listContainer.style.display = 'none';
             }
         }
         
-        /**
-         * Encode un texte pour l'utilisation dans un lien mailto
-         * Convertit les retours à la ligne et encode les caractères spéciaux
-         * @param {string} text - Texte à encoder
-         * @returns {string} Texte encodé pour mailto
-         */
-        function encodeForEmail(text) {
-            if (!text) return '';
-            return encodeURIComponent(text).replace(/%0A/g, '%0A').replace(/\n/g, '%0A');
+        const ORDER_TEXT = {
+            fr: {
+                submit: 'Enregistrer la commande', print: 'Imprimer / enregistrer en PDF',
+                newOrder: 'Nouvelle commande', title: 'Récapitulatif de commande',
+                number: 'Référence de suivi (pas le numéro Directus)', date: 'Date', varieties: 'Variétés commandées',
+                saved: 'Commande enregistrée. Utilisez le bouton ci-dessous et choisissez « Enregistrer en PDF » dans la fenêtre d’impression.',
+                uncertain: 'La confirmation de la commande est inconnue. Ne la renvoyez pas avant de contacter les responsables : elle a peut-être déjà été enregistrée.',
+                resetConfirm: 'Avez-vous vérifié que vous pouvez commencer une nouvelle commande sans créer de doublon ?',
+                required: 'Veuillez remplir tous les champs, choisir une adresse et sélectionner au moins une variété.',
+                email: 'Veuillez saisir une adresse email valide.',
+                storage: 'Impossible de protéger la commande contre une nouvelle tentative accidentelle. Vérifiez le stockage du navigateur.'
+            },
+            en: {
+                submit: 'Place order', print: 'Print / save as PDF',
+                newOrder: 'New order', title: 'Order receipt',
+                number: 'Tracking reference (not the Directus order number)', date: 'Date', varieties: 'Ordered varieties',
+                saved: 'Order saved. Use the button below and choose “Save as PDF” in the print dialog.',
+                uncertain: 'The order status is unknown. Contact the organisers before trying again: it may already have been saved.',
+                resetConfirm: 'Have you checked that starting a new order will not create a duplicate?',
+                required: 'Complete all fields, choose an address type and select at least one variety.',
+                email: 'Please enter a valid email address.',
+                storage: 'Unable to protect the order against an accidental retry. Check browser storage.'
+            },
+            el: {
+                submit: 'Καταχώριση παραγγελίας', print: 'Εκτύπωση / αποθήκευση PDF',
+                newOrder: 'Νέα παραγγελία', title: 'Σύνοψη παραγγελίας',
+                number: 'Κωδικός παρακολούθησης (όχι αριθμός Directus)', date: 'Ημερομηνία', varieties: 'Επιλεγμένες ποικιλίες',
+                saved: 'Η παραγγελία καταχωρίστηκε. Πατήστε το παρακάτω κουμπί και επιλέξτε αποθήκευση ως PDF.',
+                uncertain: 'Η κατάσταση της παραγγελίας δεν είναι γνωστή. Επικοινωνήστε με τους υπεύθυνους πριν δοκιμάσετε ξανά: μπορεί να έχει ήδη καταχωριστεί.',
+                resetConfirm: 'Έχετε ελέγξει ότι η νέα παραγγελία δεν θα δημιουργήσει διπλότυπο;',
+                required: 'Συμπληρώστε όλα τα πεδία, επιλέξτε τύπο διεύθυνσης και τουλάχιστον μία ποικιλία.',
+                email: 'Παρακαλώ εισαγάγετε έγκυρη διεύθυνση email.',
+                storage: 'Δεν είναι δυνατή η προστασία από ακούσια επανάληψη. Ελέγξτε την αποθήκευση του περιηγητή.'
+            }
+        };
+
+        function showOrderResult() {
+            const text = ORDER_TEXT[currentLanguage];
+            const result = document.getElementById('orderResult');
+            result.style.display = orderState === 'ready' || orderState === 'saving' ? 'none' : 'block';
+            document.getElementById('orderResultText').textContent =
+                orderState === 'confirmed' ? text.saved : text.uncertain;
+            const print = document.getElementById('printReceiptButton');
+            print.textContent = text.print;
+            print.style.display = orderState === 'confirmed' ? 'inline-block' : 'none';
+            document.getElementById('newOrderButton').textContent = text.newOrder;
+            updateSelectionInterface();
         }
 
-        /**
-         * Enregistre la commande dans Directus
-         * Crée une entrée dans "distribution" et les lignes de jonction dans "distribution_accessions"
-         * @param {string} firstName - Prénom
-         * @param {string} lastName - Nom
-         * @param {string} email - Email
-         * @param {string} phone - Téléphone
-         * @param {string} payerName - Nom du payeur
-         * @param {string} deliveryMethod - Méthode de livraison (postal ou boxnow)
-         * @param {string} address - Adresse d'expédition
-         * @param {string} message - Message/notes du client
-         * @returns {Promise<number|null>} ID de la distribution créée, ou null en cas d'erreur
-         */
-        async function saveOrderToDirectus(firstName, lastName, email, phone, payerName, deliveryMethod, address, message) {
+        function sanitizeReceiptHtml(html) {
+            const content = DOMPurify.sanitize(html, {
+                RETURN_DOM_FRAGMENT: true,
+                ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'del',
+                    'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'ul', 'ol', 'li',
+                    'blockquote', 'hr', 'span', 'div', 'sub', 'sup', 'table', 'thead',
+                    'tbody', 'tfoot', 'tr', 'th', 'td'],
+                ALLOWED_ATTR: ['href', 'title', 'style', 'start', 'colspan', 'rowspan'],
+                ALLOW_DATA_ATTR: false,
+                ALLOW_ARIA_ATTR: false
+            });
+            const allowedStyles = {
+                'text-align': /^(left|right|center|justify|start|end)$/i,
+                'color': /^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\))$/i,
+                'background-color': /^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\))$/i,
+                'font-weight': /^(normal|bold|[1-9]00)$/i,
+                'font-style': /^(normal|italic|oblique)$/i,
+                'text-decoration': /^(none|underline|line-through|underline line-through|line-through underline)$/i
+            };
+            content.querySelectorAll('[style]').forEach(element => {
+                const styles = Object.entries(allowedStyles).map(([property, pattern]) => {
+                    const value = element.style.getPropertyValue(property);
+                    return pattern.test(value) ? [property, value] : null;
+                }).filter(Boolean);
+                element.removeAttribute('style');
+                styles.forEach(([property, value]) => element.style.setProperty(property, value));
+            });
+            return content;
+        }
+
+        function createOrderReceipt(order, id) {
+            const receipt = document.getElementById('orderReceipt');
+            receipt.replaceChildren();
+            const text = ORDER_TEXT[currentLanguage];
+            const translations = getCurrentTranslations();
+            const addText = (tag, value, parent = receipt) => {
+                const element = document.createElement(tag);
+                element.textContent = value;
+                parent.appendChild(element);
+            };
+            addText('h1', text.title);
+            const pdfText = pdfTexts[currentLanguage];
+            if (pdfText && pdfText.trim()) {
+                const extra = document.createElement('div');
+                extra.appendChild(sanitizeReceiptHtml(pdfText));
+                receipt.appendChild(extra);
+            }
+            addText('p', `${text.number}: #${id}`);
+            addText('p', `${text.date}: ${new Date().toLocaleString(currentLanguage)}`);
+            addText('p', `${translations.email.nameLabel} ${order.name}`);
+            addText('p', `${translations.email.lastNameLabel} ${order.lastName}`);
+            addText('p', `${translations.email.emailLabel} ${order.email}`);
+            addText('p', `${translations.email.phoneLabel} ${order.phone}`);
+            addText('p', `${translations.email.payerLabel} ${order.payer}`);
+            addText('p', `${translations.email.addressTypeLabel} ${order.method === 'postal' ? translations.selection.postalAddress : translations.selection.boxNowAddress}`);
+            addText('p', `${translations.email.messageLabel} ${order.address}`);
+            addText('h2', text.varieties);
+            const list = document.createElement('ul');
+            receipt.appendChild(list);
+            order.varieties.forEach(variety => addText('li',
+                `${variety.code} - ${variety.name} (${variety.category} - ${variety.species})`, list));
+        }
+
+        function startNewOrder() {
+            if (orderState === 'uncertain' && !confirm(ORDER_TEXT[currentLanguage].resetConfirm)) return;
             try {
-                console.log('💾 Début de saveOrderToDirectus()');
-                
-                // Données pour la table distribution
-                const distributionData = {
-                    distri_recipients_name: firstName,
-                    distri_recipients_last_name: lastName,
-                    distri_recipients_email: email,
-                    distri_recipients_phone: phone,
-                    distri_recipients_payer_name: payerName,
-                    distri_delivery_method: deliveryMethod,
-                    distri_address_expedition: address,
-                    distri_Message: message
-                };
-                
-                console.log('📤 Envoi des données distribution:', distributionData);
-                
-                // Créer l'entrée dans distribution
-                const distributionResponse = await fetch(`${API_BASE_URL}/items/distribution`, {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(distributionData)
-                });
-                
-                if (!distributionResponse.ok) {
-                    throw new Error(`Erreur HTTP ${distributionResponse.status}: ${distributionResponse.statusText}`);
-                }
-                
-                const distributionResult = await distributionResponse.json();
-                const distributionId = distributionResult.data?.id_distribution;
-                
-                if (!distributionId) {
-                    throw new Error('ID distribution non reçu de l\'API');
-                }
-                
-                console.log('✅ Distribution créée avec l\'ID:', distributionId);
-                
-                // Créer les lignes dans distribution_accessions pour chaque variété
-                console.log('📦 Création des lignes de jonction pour', selectedVarieties.length, 'variétés');
-                
-                for (const variety of selectedVarieties) {
-                    const accessionData = {
-                        distribution_id_distribution: distributionId,
-                        accessions_id_accession: variety.id
-                    };
-                    
-                    console.log('📤 Envoi accession:', accessionData);
-                    
-                    const accessionResponse = await fetch(`${API_BASE_URL}/items/distribution_accessions`, {
-                        method: 'POST',
-                        mode: 'cors',
-                        headers: {
-                            'Accept': 'application/json',
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(accessionData)
-                    });
-                    
-                    if (!accessionResponse.ok) {
-                        console.error(`⚠️ Erreur lors de l'ajout de la variété ${variety.code}:`, accessionResponse.statusText);
-                        // On continue même si une variété échoue
-                    } else {
-                        console.log('✅ Variété', variety.code, 'ajoutée');
-                    }
-                }
-                
-                console.log('✅ Commande enregistrée avec succès - ID:', distributionId);
-                return distributionId;
-                
+                sessionStorage.removeItem(pendingOrderKey);
             } catch (error) {
-                console.error('❌ Erreur lors de l\'enregistrement de la commande:', error);
-                return null;
+                console.error('Order state storage error:', error);
+                alert(ORDER_TEXT[currentLanguage].storage);
+                return;
             }
+            ['userName', 'userLastName', 'userEmail', 'userPhone', 'payerName', 'userMessage'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.querySelectorAll('input[name="addressType"], .variety-checkbox')
+                .forEach(input => { input.checked = false; });
+            selectedVarieties = [];
+            document.getElementById('orderReceipt').replaceChildren();
+            orderState = 'ready';
+            showOrderResult();
         }
 
-        /**
-         * Wrapper pour appeler sendSelectionEmail() depuis le HTML onclick
-         * Gère l'async sans avoir besoin de async/await dans le HTML
-         */
-        function handleSendOrder() {
-            sendSelectionEmail().catch(error => {
-                console.error('Erreur non gérée:', error);
-                const t = getCurrentTranslations();
-                showMessage(t.email.errorLabel || 'Une erreur est survenue', 'error');
-            });
-        }
-
-        /**
-         * Enregistre la commande dans Directus et envoie un email de confirmation
-         * Utilise la traduction appropriée selon la langue courante
-         */
-        async function sendSelectionEmail() {
-            console.log('🔧 Début de sendSelectionEmail()');
-            
-            const userName = document.getElementById('userName').value.trim();
-            const userEmail = document.getElementById('userEmail').value.trim();
-            const userPhone = document.getElementById('userPhone').value.trim();
-            const payerName = document.getElementById('payerName').value.trim();
-            const userMessage = document.getElementById('userMessage').value.trim();
-            
-            // Récupération du type d'adresse sélectionné
-            const addressTypeRadio = document.querySelector('input[name="addressType"]:checked');
-            const addressType = addressTypeRadio?.value;
-            
-            const t = getCurrentTranslations();
-            
-            console.log('👤 Données utilisateur:', { userName, userEmail, userPhone, payerName });
-            console.log('📋 Variétés sélectionnées:', selectedVarieties);
-            console.log('⚙️ Configuration:', window.selectionConfig);
-            
-            // Vérifier si selectedVarieties est défini
-            if (typeof selectedVarieties === 'undefined') {
-                console.error('❌ selectedVarieties n\'est pas défini!');
-                alert('Erreur: système de sélection non initialisé');
-                return;
-            }
-            
-            // Vérifier si la configuration est disponible
-            if (!window.selectionConfig) {
-                console.error('❌ Configuration de sélection non disponible!');
-                alert('Erreur: configuration non chargée');
-                return;
-            }
-            
-            console.log('🔧 Debug email - Langue actuelle:', currentLanguage);
-            console.log('📧 Traductions email:', t.email);
-            console.log('👋 Greeting:', t.email.greeting);
-            console.log('📝 Request text:', t.email.requestText);
-            
-            // Messages d'erreur selon la langue
-            const errorMessages = {
-                fr: {
-                    fillFields: 'Veuillez remplir tous les champs obligatoires (nom, email, téléphone, nom du payeur et adresse d\'expédition).',
-                    selectVariety: 'Veuillez sélectionner au moins une variété.',
-                    selectAddressType: 'Veuillez sélectionner le type d\'adresse (adresse postale ou BOX NOW).',
-                    savingOrder: 'Enregistrement de votre commande...',
-                    orderSaved: 'Commande enregistrée avec succès',
-                    orderError: 'Erreur lors de l\'enregistrement de la commande dans le système'
-                },
-                en: {
-                    fillFields: 'Please fill in all required fields (name, email, phone, payer name and shipping address).',
-                    selectVariety: 'Please select at least one variety.',
-                    selectAddressType: 'Please select the address type (postal address or BOX NOW).',
-                    savingOrder: 'Saving your order...',
-                    orderSaved: 'Order saved successfully',
-                    orderError: 'Error saving the order to the system'
-                },
-                el: {
-                    fillFields: 'Παρακαλώ συμπληρώστε όλα τα υποχρεωτικά πεδία (όνομα, email, κινητό τηλέφωνο, όνομα καταθέτη και διεύθυνση αποστολής).',
-                    selectVariety: 'Παρακαλώ επιλέξτε τουλάχιστον μία ποικιλία.',
-                    selectAddressType: 'Παρακαλώ επιλέξτε τον τύπο διεύθυνσης (ταχυδρομική διεύθυνση ή BOX NOW).',
-                    savingOrder: 'Αποθήκευση της παραγγελίας σας...',
-                    orderSaved: 'Η παραγγελία αποθηκεύτηκε με επιτυχία',
-                    orderError: 'Σφάλμα κατά την αποθήκευση της παραγγελίας στο σύστημα'
-                }
+        async function handleSendOrder() {
+            if (orderState !== 'ready') return;
+            const text = ORDER_TEXT[currentLanguage];
+            const emailInput = document.getElementById('userEmail');
+            const order = {
+                name: document.getElementById('userName').value.trim(),
+                lastName: document.getElementById('userLastName').value.trim(),
+                email: emailInput.value.trim(),
+                phone: document.getElementById('userPhone').value.trim(),
+                payer: document.getElementById('payerName').value.trim(),
+                address: document.getElementById('userMessage').value.trim(),
+                method: document.querySelector('input[name="addressType"]:checked')?.value,
+                varieties: selectedVarieties.map(variety => ({ ...variety }))
             };
-            
-            const currentErrors = errorMessages[currentLanguage] || errorMessages.fr;
-            
-            // Validation des champs obligatoires
-            if (!userName || !userEmail || !userMessage || !userPhone || !payerName || !addressType) {
-                if (!addressType) {
-                    alert(currentErrors.selectAddressType);
-                } else {
-                    alert(currentErrors.fillFields);
-                }
+            if (!order.name || !order.lastName || !order.email || !order.phone || !order.payer ||
+                !order.address || !order.method || !order.varieties.length) {
+                alert(text.required);
                 return;
             }
-            
-            if (selectedVarieties.length === 0) {
-                alert(currentErrors.selectVariety);
+            if (!emailInput.validity.valid) {
+                alert(text.email);
                 return;
             }
-            
-            // Afficher un message de chargement
-            showMessage(currentErrors.savingOrder, 'info');
-            
-            // Split du nom en prénom et nom
-            const nameParts = userName.split(' ');
-            const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : userName;
-            const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
-            
-            // Enregistrer la commande dans Directus
-            const distributionId = await saveOrderToDirectus(
-                firstName,
-                lastName,
-                userEmail,
-                userPhone,
-                payerName,
-                addressType,
-                userMessage,
-                userMessage  // Le message est utilisé à la fois comme adresse et note
-            );
-            
-            if (!distributionId) {
-                showMessage(currentErrors.orderError, 'error');
-                console.error('❌ Impossible d\'enregistrer la commande');
+            try {
+                sessionStorage.setItem(pendingOrderKey, '1');
+            } catch (error) {
+                console.error('Order state storage error:', error);
+                alert(text.storage);
                 return;
             }
-            
-            console.log('✅ Commande enregistrée avec l\'ID:', distributionId);
-            
-            // Construction de l'email avec le numéro de commande
-            const config = window.selectionConfig;
-            const commandNumber = `#${distributionId}`;
-            
-            // Ajouter le numéro de commande au sujet
-            const subjectWithNumber = encodeURIComponent(`${config.emailSubject || t.email.subject} - ${currentErrors.orderSaved} ${commandNumber}`);
-            
-            // Utiliser le texte personnalisé depuis Directus si disponible, sinon utiliser la traduction par défaut
-            let customRequestText = '';
-            if (config.customRequestText && config.customRequestText[currentLanguage]) {
-                customRequestText = config.customRequestText[currentLanguage].trim();
-            }
-            
-            const requestText = customRequestText || t.email.requestText;
-            
-            let emailBody = `${encodeForEmail(t.email.greeting)}%0A%0A`;
-            emailBody += `${encodeForEmail(requestText)}%0A%0A`;
-            
-            // Ajouter le numéro de commande au début de l'email
-            const commandNumberLabel = {
-                fr: 'Numéro de commande:',
-                en: 'Order number:',
-                el: 'Αριθμός παραγγελίας:'
-            }[currentLanguage] || 'Numéro de commande:';
-            
-            emailBody += `${encodeForEmail(commandNumberLabel)} ${encodeForEmail(commandNumber)}%0A%0A`;
-            
-            // Liste des variétés sélectionnées (triée par code)
-            const sortedVarieties = selectedVarieties.slice().sort((a, b) => {
-                if (a.code && b.code) {
-                    return a.code.localeCompare(b.code, 'fr', { sensitivity: 'base' });
-                } else if (a.code) {
-                    return -1;
-                } else if (b.code) {
-                    return 1;
-                } else {
-                    return 0;
-                }
-            });
-            sortedVarieties.forEach(variety => {
-                emailBody += `• ${encodeForEmail(variety.code)} - ${encodeForEmail(variety.name)} (${encodeForEmail(variety.category)} - ${encodeForEmail(variety.species)})%0A`;
-            });
-            
-            // Informations de contact
-            emailBody += `%0A${encodeForEmail(t.email.contactInfo)}%0A`;
-            emailBody += `${encodeForEmail(t.email.nameLabel)} ${encodeForEmail(userName)}%0A`;
-            emailBody += `${encodeForEmail(t.email.emailLabel)} ${encodeForEmail(userEmail)}%0A`;
-            
-            if (userPhone) {
-                emailBody += `${encodeForEmail(t.email.phoneLabel)} ${encodeForEmail(userPhone)}%0A`;
-            }
-            
-            if (payerName) {
-                emailBody += `${encodeForEmail(t.email.payerLabel)} ${encodeForEmail(payerName)}%0A`;
-            }
-            
-            // Ajout du type d'adresse
-            if (addressType) {
-                const addressTypeLabel = addressType === 'postal' 
-                    ? t.selection.postalAddress 
-                    : t.selection.boxNowAddress;
-                emailBody += `${encodeForEmail(t.email.addressTypeLabel || 'Type d\'adresse:')} ${encodeForEmail(addressTypeLabel)}%0A`;
-            }
-            
-            if (userMessage) {
-                emailBody += `${encodeForEmail(t.email.messageLabel)} ${encodeForEmail(userMessage)}%0A`;
-            }
-            
-            emailBody += `%0A${encodeForEmail(t.email.thankYou)}%0A%0A${encodeForEmail(t.email.regards)}`;
-            
-            // Ouverture du client email avec les données pré-remplies
-            const mailtoLink = `mailto:${config.contactEmail}?subject=${subjectWithNumber}&body=${emailBody}`;
-            window.location.href = mailtoLink;
-            
-            // Message de succès
-            const successMessages = {
-                fr: `✅ Commande ${commandNumber} enregistrée avec succès. Un email de confirmation a été envoyé à ${userEmail}`,
-                en: `✅ Order ${commandNumber} saved successfully. A confirmation email has been sent to ${userEmail}`,
-                el: `✅ Η παραγγελία ${commandNumber} αποθηκεύτηκε με επιτυχία. Ένα email επιβεβαίωσης έχει σταλεί στο ${userEmail}`
+            orderState = 'saving';
+            updateSelectionInterface();
+            const trackingToken = `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+            const data = {
+                distri_tracking_token: trackingToken,
+                distri_origine: 'online',
+                distri_recipients_first_name: order.name,
+                distri_recipients_last_name: order.lastName,
+                distri_recipients_email: order.email,
+                distri_recipients_phone: order.phone,
+                distri_recipients_payer_name: order.payer,
+                distri_delivery_method: order.method,
+                distri_address_expedition: order.address,
+                distribution: order.varieties.map(variety => ({ accessions_id_accession: variety.id }))
             };
-            
-            showMessage(successMessages[currentLanguage] || successMessages.fr, 'success');
-            
-            // Réinitialiser le formulaire après un court délai
-            setTimeout(() => {
-                document.getElementById('userName').value = '';
-                document.getElementById('userEmail').value = '';
-                document.getElementById('userPhone').value = '';
-                document.getElementById('payerName').value = '';
-                document.getElementById('userMessage').value = '';
-                document.querySelectorAll('input[name="addressType"]').forEach(radio => radio.checked = false);
-                selectedVarieties = [];
-                document.querySelectorAll('.variety-checkbox').forEach(checkbox => checkbox.checked = false);
-                updateSelectionInterface();
-            }, 2000);
+            try {
+                const response = await fetch(`${API_BASE_URL}/items/distribution`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                createOrderReceipt(order, trackingToken);
+                orderState = 'confirmed';
+                sessionStorage.removeItem(pendingOrderKey);
+            } catch (error) {
+                console.error('Order confirmation error:', error);
+                orderState = 'uncertain';
+            }
+            showOrderResult();
         }
 
         // ====================================================================
@@ -2135,7 +2262,7 @@
             try {
                 console.log('🔧 Tentative de connexion à:', `${API_BASE_URL}/items/online_data_management`);
                 
-                const response = await fetch(`${API_BASE_URL}/items/online_data_management?fields=online_page_visibility,online_visibility_replacement_text,ordering_instructions_Fr,ordering_instructions_En,ordering_instructions_El,selection_enabled,max_selections,contact_email,email_subject,instruction_background_color,instruction_text_color,odm_Variety_code,odd_cat_name,odm_spe_name,odm_var_name,odm_var_description,odm_var_image_1,odm_act_surname_name,odm_act_farm_name,omd_email_requestText_fr,omd_email_requestText_en,omd_email_requestText_el,odm_title_page_fr,odm_title_page_en,odm_title_page_el`, {
+                const response = await fetch(`${API_BASE_URL}/items/online_data_management?fields=online_page_visibility,online_visibility_replacement_text,ordering_instructions_fr,ordering_instructions_en,ordering_instructions_el,selection_enabled,max_selections,instruction_background_color,instruction_text_color,odd_cat_name,odm_spe_name,odm_var_name,odm_var_description,odm_var_image_1,odm_act_surname_name,odm_act_farm_name,odm_title_page_fr,odm_title_page_en,odm_title_page_el,odm_text_pdf_fr,odm_text_pdf_en,odm_text_pdf_el`, {
                     method: 'GET',
                     mode: 'cors',
                     headers: {
@@ -2145,6 +2272,9 @@
                 });
                 
                 console.log('📡 Réponse API configuration:', response.status, response.statusText);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
                 
                 if (response.ok) {
                     const result = await response.json();
@@ -2154,8 +2284,11 @@
                     let onlineManagement;
                     if (Array.isArray(data) && data.length > 0) {
                         onlineManagement = data[0]; // Format tableau (au cas où)
-                    } else if (data && typeof data === 'object') {
+                    } else if (data && !Array.isArray(data) && typeof data === 'object') {
                         onlineManagement = data; // Format singleton
+                    }
+                    if (!onlineManagement) {
+                        throw new Error('Configuration Directus vide ou invalide');
                     }
                     
                     if (onlineManagement) {
@@ -2165,14 +2298,12 @@
                         // Stocker les paramètres globalement
                         window.selectionConfig = {
                             enabled: onlineManagement.selection_enabled || false,
-                            maxSelections: onlineManagement.max_selections || 5,
-                            contactEmail: onlineManagement.contact_email || '',
-                            emailSubject: onlineManagement.email_subject || 'Demande de graines',
-                            customRequestText: {
-                                fr: onlineManagement.omd_email_requestText_fr || '',
-                                en: onlineManagement.omd_email_requestText_en || '',
-                                el: onlineManagement.omd_email_requestText_el || ''
-                            }
+                            maxSelections: onlineManagement.max_selections || 12
+                        };
+                        pdfTexts = {
+                            fr: onlineManagement.odm_text_pdf_fr || '',
+                            en: onlineManagement.odm_text_pdf_en || '',
+                            el: onlineManagement.odm_text_pdf_el || ''
                         };
                         
                         // Stocker les titres personnalisés
@@ -2194,19 +2325,19 @@
                             
                             switch(currentLanguage) {
                                 case 'fr':
-                                    instructions = onlineManagement.ordering_instructions_Fr || '';
+                                    instructions = onlineManagement.ordering_instructions_fr || '';
                                     break;
                                 case 'en':
-                                    instructions = onlineManagement.ordering_instructions_En || '';
+                                    instructions = onlineManagement.ordering_instructions_en || '';
                                     break;
                                 case 'el':
-                                    instructions = onlineManagement.ordering_instructions_El || '';
+                                    instructions = onlineManagement.ordering_instructions_el || '';
                                     break;
                                 default:
                                     instructions = '';
                             }
                             
-                            if (instructions && instructions.trim() !== '') {
+                            if (window.selectionConfig.enabled && instructions && instructions.trim() !== '') {
                                 instructionsDiv.innerHTML = `<small>${instructions}</small>`;
                                 instructionsDiv.style.display = 'block';
                                 
@@ -2224,27 +2355,6 @@
                         
                         // Afficher le système de sélection si activé
                         if (onlineManagement.selection_enabled) {
-                            window.selectionConfig = {
-                                enabled: true,
-                                maxSelections: onlineManagement.max_selections || 12,
-                                contactEmail: onlineManagement.contact_email,
-                                emailSubject: onlineManagement.email_subject || 'Demande de variétés',
-                                customRequestText: {
-                                    fr: onlineManagement.omd_email_requestText_fr || '',
-                                    en: onlineManagement.omd_email_requestText_en || '',
-                                    el: onlineManagement.omd_email_requestText_el || ''
-                                }
-                            };
-                            
-                            // Stocker les titres personnalisés (éviter la duplication)
-                            if (!window.customTitles) {
-                                window.customTitles = {
-                                    fr: onlineManagement.odm_title_page_fr || '',
-                                    en: onlineManagement.odm_title_page_en || '',
-                                    el: onlineManagement.odm_title_page_el || ''
-                                };
-                            }
-                            
                             setupSelectionSystem();
                         } else {
                             const selectionSystem = document.getElementById('selectionSystem');
@@ -2293,6 +2403,9 @@
                 }
             } catch (error) {
                 console.error('❌ Erreur détaillée lors de la vérification de visibilité:', error);
+                window.selectionConfig = null;
+                document.getElementById('selectionSystem').style.display = 'none';
+                document.getElementById('orderingInstructions').style.display = 'none';
                 console.log('🔍 Type d\'erreur:', error.name);
                 console.log('📝 Message d\'erreur:', error.message);
                 console.log('🌐 URL testée:', `${API_BASE_URL}/items/online_data_management`);
@@ -2319,7 +2432,7 @@
                     `;
                 }
                 
-                return true; // En cas d'erreur, afficher la page par défaut
+                return false;
             }
             return true;
         }
@@ -2471,6 +2584,12 @@
          */
         document.addEventListener('DOMContentLoaded', function() {
             console.log('🚀 Initialisation de l\'application Accessions des Rodopes');
+            try {
+                if (sessionStorage.getItem(pendingOrderKey)) orderState = 'uncertain';
+            } catch (error) {
+                console.error('Order state storage error:', error);
+                orderState = 'uncertain';
+            }
             
             // Mise à jour de l'interface avec la langue par défaut (grec)
             updateInterface();
