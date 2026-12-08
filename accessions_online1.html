@@ -960,11 +960,15 @@
             </div>
             
             <div class="contact-form">
-                <!-- Première ligne : Nom, Email, Téléphone, Nom du payeur -->
+                <!-- Première ligne : Prénom, nom et coordonnées -->
                 <div class="form-row form-row-fields">
                     <div class="field-container">
-                        <label for="userName">Nom <span class="required-asterisk">*</span></label>
-                        <input type="text" id="userName" required>
+                        <label for="userName">Prénom <span class="required-asterisk">*</span></label>
+                        <input type="text" id="userName" autocomplete="given-name" required>
+                    </div>
+                    <div class="field-container">
+                        <label for="userLastName">Nom <span class="required-asterisk">*</span></label>
+                        <input type="text" id="userLastName" autocomplete="family-name" required>
                     </div>
                     <div class="field-container">
                         <label for="userEmail">Email <span class="required-asterisk">*</span></label>
@@ -1141,7 +1145,8 @@ OTHER DEALINGS IN THE SOFTWARE.
                 selection: {
                     counter: 'variété(s) sélectionnée(s)',
                     maximum: 'maximum',
-                    yourName: 'Votre nom',
+                    yourName: 'Votre prénom',
+                    yourLastName: 'Votre nom',
                     yourEmail: 'Votre email',
                     yourPhone: 'Votre téléphone',
                     payerName: 'Nom du payeur',
@@ -1159,7 +1164,8 @@ OTHER DEALINGS IN THE SOFTWARE.
                     greeting: 'Bonjour,',
                     requestText: 'Je souhaiterais recevoir des graines pour les variétés suivantes :',
                     contactInfo: '--- Mes coordonnées ---',
-                    nameLabel: 'Nom:',
+                    nameLabel: 'Prénom:',
+                    lastNameLabel: 'Nom:',
                     emailLabel: 'Email:',
                     phoneLabel: 'Téléphone:',
                     payerLabel: 'Nom du payeur:',
@@ -1189,7 +1195,8 @@ OTHER DEALINGS IN THE SOFTWARE.
                 selection: {
                     counter: 'variety(ies) selected',
                     maximum: 'maximum',
-                    yourName: 'Your name',
+                    yourName: 'Your first name',
+                    yourLastName: 'Your last name',
                     yourEmail: 'Your email',
                     yourPhone: 'Your phone',
                     payerName: 'Payer name',
@@ -1207,7 +1214,8 @@ OTHER DEALINGS IN THE SOFTWARE.
                     greeting: 'Hello,',
                     requestText: 'I would like to receive seeds for the following varieties:',
                     contactInfo: '--- My contact information ---',
-                    nameLabel: 'Name:',
+                    nameLabel: 'First name:',
+                    lastNameLabel: 'Last name:',
                     emailLabel: 'Email:',
                     phoneLabel: 'Phone:',
                     payerLabel: 'Payer name:',
@@ -1238,6 +1246,7 @@ OTHER DEALINGS IN THE SOFTWARE.
                     counter: 'ποικιλία(ες) επιλεγμένη(ες)',
                     maximum: 'μέγιστο',
                     yourName: 'Το όνομά σας',
+                    yourLastName: 'Το επώνυμό σας',
                     yourEmail: 'Το email σας',
                     yourPhone: 'κινητό τηλέφωνο',
                     payerName: 'Όνομα καταθέτη',
@@ -1265,6 +1274,7 @@ OTHER DEALINGS IN THE SOFTWARE.
                     requestText: 'Θα θέλατε να λάβω σπόρους για τις ακόλουθες ποικιλίες:',
                     contactInfo: '--- Τα στοιχεία επικοινωνίας μου ---',
                     nameLabel: 'Όνομα:',
+                    lastNameLabel: 'Επώνυμο:',
                     emailLabel: 'Email:',
                     phoneLabel: 'κινητό τηλέφωνο:',
                     payerLabel: 'Όνομα καταθέτη:',
@@ -1734,6 +1744,7 @@ OTHER DEALINGS IN THE SOFTWARE.
             // Mise à jour des labels du formulaire de contact
             const labels = {
                 userName: t.selection.yourName,
+                userLastName: t.selection.yourLastName,
                 userEmail: t.selection.yourEmail,
                 userPhone: t.selection.yourPhone,
                 payerName: t.selection.payerName,
@@ -1920,9 +1931,16 @@ OTHER DEALINGS IN THE SOFTWARE.
                 parent.appendChild(element);
             };
             addText('h1', text.title);
+            const pdfText = pdfTexts[currentLanguage];
+            if (pdfText && pdfText.trim()) {
+                const extra = document.createElement('div');
+                extra.innerHTML = window.markdownit({ html: false }).render(pdfText);
+                receipt.appendChild(extra);
+            }
             addText('p', `${text.number}: #${id}`);
             addText('p', `${text.date}: ${new Date().toLocaleString(currentLanguage)}`);
             addText('p', `${translations.email.nameLabel} ${order.name}`);
+            addText('p', `${translations.email.lastNameLabel} ${order.lastName}`);
             addText('p', `${translations.email.emailLabel} ${order.email}`);
             addText('p', `${translations.email.phoneLabel} ${order.phone}`);
             addText('p', `${translations.email.payerLabel} ${order.payer}`);
@@ -1933,12 +1951,6 @@ OTHER DEALINGS IN THE SOFTWARE.
             receipt.appendChild(list);
             order.varieties.forEach(variety => addText('li',
                 `${variety.code} - ${variety.name} (${variety.category} - ${variety.species})`, list));
-            const pdfText = pdfTexts[currentLanguage];
-            if (pdfText && pdfText.trim()) {
-                const extra = document.createElement('div');
-                extra.innerHTML = window.markdownit({ html: false }).render(pdfText);
-                receipt.appendChild(extra);
-            }
         }
 
         function startNewOrder() {
@@ -1950,7 +1962,7 @@ OTHER DEALINGS IN THE SOFTWARE.
                 alert(ORDER_TEXT[currentLanguage].storage);
                 return;
             }
-            ['userName', 'userEmail', 'userPhone', 'payerName', 'userMessage'].forEach(id => {
+            ['userName', 'userLastName', 'userEmail', 'userPhone', 'payerName', 'userMessage'].forEach(id => {
                 document.getElementById(id).value = '';
             });
             document.querySelectorAll('input[name="addressType"], .variety-checkbox')
@@ -1967,6 +1979,7 @@ OTHER DEALINGS IN THE SOFTWARE.
             const emailInput = document.getElementById('userEmail');
             const order = {
                 name: document.getElementById('userName').value.trim(),
+                lastName: document.getElementById('userLastName').value.trim(),
                 email: emailInput.value.trim(),
                 phone: document.getElementById('userPhone').value.trim(),
                 payer: document.getElementById('payerName').value.trim(),
@@ -1974,7 +1987,7 @@ OTHER DEALINGS IN THE SOFTWARE.
                 method: document.querySelector('input[name="addressType"]:checked')?.value,
                 varieties: selectedVarieties.map(variety => ({ ...variety }))
             };
-            if (!order.name || !order.email || !order.phone || !order.payer ||
+            if (!order.name || !order.lastName || !order.email || !order.phone || !order.payer ||
                 !order.address || !order.method || !order.varieties.length) {
                 alert(text.required);
                 return;
@@ -1992,13 +2005,12 @@ OTHER DEALINGS IN THE SOFTWARE.
             }
             orderState = 'saving';
             updateSelectionInterface();
-            const names = order.name.split(/\s+/);
             const trackingToken = `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
             const data = {
                 distri_tracking_token: trackingToken,
                 distri_origine: 'online',
-                distri_recipients_first_name: names.length > 1 ? names.slice(0, -1).join(' ') : order.name,
-                distri_recipients_last_name: names.length > 1 ? names[names.length - 1] : '',
+                distri_recipients_first_name: order.name,
+                distri_recipients_last_name: order.lastName,
                 distri_recipients_email: order.email,
                 distri_recipients_phone: order.phone,
                 distri_recipients_payer_name: order.payer,
